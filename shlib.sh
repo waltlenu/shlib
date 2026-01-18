@@ -1,0 +1,580 @@
+#!/usr/bin/env bash
+#
+# shlib - A shell library of reusable functions
+#
+# Usage:
+#   source /path/to/shlib/shlib.sh
+#
+
+# Prevent double-sourcing
+[[ -n "${SHLIB_LOADED:-}" ]] && return 0
+
+# Require bash version 3 or higher
+if [[ "${BASH_VERSINFO[0]}" -lt 3 ]]; then
+    echo "shlib: requires bash version 3 or higher (found ${BASH_VERSION})" >&2
+    return 1
+fi
+
+readonly SHLIB_LOADED=1
+
+# Library version
+readonly SHLIB_VERSION="0.1.0"
+
+# Detect library directory
+# shellcheck disable=SC2034,SC2155
+readonly SHLIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Enable strict mode (can be disabled by the caller if needed)
+set -euo pipefail
+
+#
+# Core Functions
+#
+
+# @description Print the library version
+# @stdout The version string
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::version
+shlib::version() {
+    echo "${SHLIB_VERSION}"
+}
+
+# @description Check if a command exists in PATH
+# @arg $1 string The command name to check
+# @exitcode 0 Command exists
+# @exitcode 1 Command not found
+# @example
+#   shlib::command_exists git
+shlib::command_exists() {
+    command -v "$1" &>/dev/null
+}
+
+#
+# Color Codes
+#
+
+# shellcheck disable=SC2034
+readonly SHLIB_COLOR_RED='\033[0;31m'
+# shellcheck disable=SC2034
+readonly SHLIB_COLOR_YELLOW='\033[0;33m'
+# shellcheck disable=SC2034
+readonly SHLIB_COLOR_BLUE='\033[0;34m'
+# shellcheck disable=SC2034
+readonly SHLIB_COLOR_RESET='\033[0m'
+# shellcheck disable=SC2034
+readonly SHLIB_COLOR_BOLD='\033[1m'
+
+#
+# Logging Functions
+#
+
+# @description Print an error message to stderr (without newline)
+# @arg $@ string The error message to print
+# @stderr The message prefixed with "error: "
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::error "Something went wrong"
+shlib::error() {
+    echo -n "error: $*" >&2
+}
+
+# @description Print a warning message to stdout (without newline)
+# @arg $@ string The warning message to print
+# @stdout The message prefixed with "warning: "
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::warn "This might cause issues"
+shlib::warn() {
+    echo -n "warning: $*"
+}
+
+# @description Print an info message to stdout (without newline)
+# @arg $@ string The info message to print
+# @stdout The message prefixed with "info: "
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::info "Processing file"
+shlib::info() {
+    echo -n "info: $*"
+}
+
+# @description Print an error message to stderr (with newline)
+# @arg $@ string The error message to print
+# @stderr The message prefixed with "error: " followed by newline
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::errorn "Something went wrong"
+shlib::errorn() {
+    echo "error: $*" >&2
+}
+
+# @description Print a warning message to stdout (with newline)
+# @arg $@ string The warning message to print
+# @stdout The message prefixed with "warning: " followed by newline
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::warnn "This might cause issues"
+shlib::warnn() {
+    echo "warning: $*"
+}
+
+# @description Print an info message to stdout (with newline)
+# @arg $@ string The info message to print
+# @stdout The message prefixed with "info: " followed by newline
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::infon "Processing complete"
+shlib::infon() {
+    echo "info: $*"
+}
+
+#
+# Colorized Logging Functions
+#
+
+# @description Print a colorized error message to stderr (without newline)
+# @arg $@ string The error message to print
+# @stderr The message prefixed with red "error: "
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::cerror "Something went wrong"
+shlib::cerror() {
+    echo -ne "${SHLIB_COLOR_RED}error:${SHLIB_COLOR_RESET} $*" >&2
+}
+
+# @description Print a colorized warning message to stdout (without newline)
+# @arg $@ string The warning message to print
+# @stdout The message prefixed with yellow "warning: "
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::cwarn "This might cause issues"
+shlib::cwarn() {
+    echo -ne "${SHLIB_COLOR_YELLOW}warning:${SHLIB_COLOR_RESET} $*"
+}
+
+# @description Print a colorized info message to stdout (without newline)
+# @arg $@ string The info message to print
+# @stdout The message prefixed with blue "info: "
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::cinfo "Processing file"
+shlib::cinfo() {
+    echo -ne "${SHLIB_COLOR_BLUE}info:${SHLIB_COLOR_RESET} $*"
+}
+
+# @description Print a colorized error message to stderr (with newline)
+# @arg $@ string The error message to print
+# @stderr The message prefixed with red "error: " followed by newline
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::cerrorn "Something went wrong"
+shlib::cerrorn() {
+    echo -e "${SHLIB_COLOR_RED}error:${SHLIB_COLOR_RESET} $*" >&2
+}
+
+# @description Print a colorized warning message to stdout (with newline)
+# @arg $@ string The warning message to print
+# @stdout The message prefixed with yellow "warning: " followed by newline
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::cwarnn "This might cause issues"
+shlib::cwarnn() {
+    echo -e "${SHLIB_COLOR_YELLOW}warning:${SHLIB_COLOR_RESET} $*"
+}
+
+# @description Print a colorized info message to stdout (with newline)
+# @arg $@ string The info message to print
+# @stdout The message prefixed with blue "info: " followed by newline
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::cinfon "Processing complete"
+shlib::cinfon() {
+    echo -e "${SHLIB_COLOR_BLUE}info:${SHLIB_COLOR_RESET} $*"
+}
+
+# @description Print a bold header message to stdout (without newline)
+# @arg $@ string The header message to print
+# @stdout The message in bold
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::header "Section Title"
+shlib::header() {
+    echo -ne "${SHLIB_COLOR_BOLD}$*${SHLIB_COLOR_RESET}"
+}
+
+# @description Print a bold header message to stdout (with newline)
+# @arg $@ string The header message to print
+# @stdout The message in bold followed by newline
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::headern "Section Title"
+shlib::headern() {
+    echo -e "${SHLIB_COLOR_BOLD}$*${SHLIB_COLOR_RESET}"
+}
+
+#
+# Emoji Logging Functions
+#
+
+# @description Print an emoji error message to stderr (without newline)
+# @arg $@ string The error message to print
+# @stderr The message prefixed with "❌ "
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::eerror "Something went wrong"
+shlib::eerror() {
+    echo -n "❌ $*" >&2
+}
+
+# @description Print an emoji warning message to stdout (without newline)
+# @arg $@ string The warning message to print
+# @stdout The message prefixed with "⚠️ "
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::ewarn "This might cause issues"
+shlib::ewarn() {
+    echo -n "⚠️  $*"
+}
+
+# @description Print an emoji info message to stdout (without newline)
+# @arg $@ string The info message to print
+# @stdout The message prefixed with "ℹ️ "
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::einfo "Processing file"
+shlib::einfo() {
+    echo -n "ℹ️  $*"
+}
+
+# @description Print an emoji error message to stderr (with newline)
+# @arg $@ string The error message to print
+# @stderr The message prefixed with "❌ " followed by newline
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::eerrorn "Something went wrong"
+shlib::eerrorn() {
+    echo "❌ $*" >&2
+}
+
+# @description Print an emoji warning message to stdout (with newline)
+# @arg $@ string The warning message to print
+# @stdout The message prefixed with "⚠️ " followed by newline
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::ewarnn "This might cause issues"
+shlib::ewarnn() {
+    echo "⚠️  $*"
+}
+
+# @description Print an emoji info message to stdout (with newline)
+# @arg $@ string The info message to print
+# @stdout The message prefixed with "ℹ️ " followed by newline
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::einfon "Processing complete"
+shlib::einfon() {
+    echo "ℹ️  $*"
+}
+
+#
+# String Manipulation Functions
+#
+
+# @description Check if a string contains a substring
+# @arg $1 string The string to search in
+# @arg $2 string The substring to search for
+# @exitcode 0 String contains substring
+# @exitcode 1 String does not contain substring
+# @example
+#   shlib::str_contains "hello world" "world" && echo "found"
+shlib::str_contains() {
+    [[ "$1" == *"$2"* ]]
+}
+
+# @description Check if a string ends with a suffix
+# @arg $1 string The string to check
+# @arg $2 string The suffix to check for
+# @exitcode 0 String ends with suffix
+# @exitcode 1 String does not end with suffix
+# @example
+#   shlib::str_endswith "hello world" "world" && echo "yes"
+shlib::str_endswith() {
+    [[ "$1" == *"$2" ]]
+}
+
+# @description Check if a string is empty or contains only whitespace
+# @arg $1 string The string to check
+# @exitcode 0 String is empty or whitespace only
+# @exitcode 1 String contains non-whitespace characters
+# @example
+#   shlib::str_is_empty "   " && echo "empty"
+shlib::str_is_empty() {
+    local trimmed
+    trimmed="${1#"${1%%[![:space:]]*}"}"
+    trimmed="${trimmed%"${trimmed##*[![:space:]]}"}"
+    [[ -z "$trimmed" ]]
+}
+
+# @description Get the length of a string
+# @arg $1 string The string to measure
+# @stdout The length of the string
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::str_len "hello"
+shlib::str_len() {
+    echo "${#1}"
+}
+
+# @description Pad a string on the left to a specified length
+# @arg $1 string The string to pad
+# @arg $2 int The desired total length
+# @arg $3 string The padding character (default: space)
+# @stdout The padded string
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::str_padleft "42" 5 "0"  # outputs "00042"
+shlib::str_padleft() {
+    local str="$1"
+    local len="$2"
+    local pad="${3:- }"
+    while [[ ${#str} -lt $len ]]; do
+        str="${pad}${str}"
+    done
+    echo "$str"
+}
+
+# @description Pad a string on the right to a specified length
+# @arg $1 string The string to pad
+# @arg $2 int The desired total length
+# @arg $3 string The padding character (default: space)
+# @stdout The padded string
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::str_padright "hi" 5 "-"  # outputs "hi---"
+shlib::str_padright() {
+    local str="$1"
+    local len="$2"
+    local pad="${3:- }"
+    while [[ ${#str} -lt $len ]]; do
+        str="${str}${pad}"
+    done
+    echo "$str"
+}
+
+# @description Check if a string starts with a prefix
+# @arg $1 string The string to check
+# @arg $2 string The prefix to check for
+# @exitcode 0 String starts with prefix
+# @exitcode 1 String does not start with prefix
+# @example
+#   shlib::str_startswith "hello world" "hello" && echo "yes"
+shlib::str_startswith() {
+    [[ "$1" == "$2"* ]]
+}
+
+# @description Convert a string to lowercase
+# @arg $1 string The string to convert
+# @stdout The lowercase string
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::str_to_lower "HELLO"
+shlib::str_to_lower() {
+    echo "$1" | tr '[:upper:]' '[:lower:]'
+}
+
+# @description Convert a string to uppercase
+# @arg $1 string The string to convert
+# @stdout The uppercase string
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::str_to_upper "hello"
+shlib::str_to_upper() {
+    echo "$1" | tr '[:lower:]' '[:upper:]'
+}
+
+# @description Remove leading and trailing whitespace from a string
+# @arg $1 string The string to trim
+# @stdout The trimmed string
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::str_trim "  hello world  "
+shlib::str_trim() {
+    local str="$1"
+    str="${str#"${str%%[![:space:]]*}"}"
+    str="${str%"${str##*[![:space:]]}"}"
+    echo "$str"
+}
+
+# @description Remove leading whitespace from a string
+# @arg $1 string The string to trim
+# @stdout The string with leading whitespace removed
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::str_ltrim "  hello world"
+shlib::str_ltrim() {
+    local str="$1"
+    echo "${str#"${str%%[![:space:]]*}"}"
+}
+
+# @description Remove trailing whitespace from a string
+# @arg $1 string The string to trim
+# @stdout The string with trailing whitespace removed
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::str_rtrim "hello world  "
+shlib::str_rtrim() {
+    local str="$1"
+    echo "${str%"${str##*[![:space:]]}"}"
+}
+
+#
+# Array Functions
+#
+
+# @description Append one or more elements to an array
+# @arg $1 string The name of the array variable (without $)
+# @arg $@ string Elements to append
+# @exitcode 0 Always succeeds
+# @example
+#   my_array=(a b)
+#   shlib::arr_append my_array c d
+#   # my_array is now (a b c d)
+shlib::arr_append() {
+    local arr_name="$1"
+    shift
+    local elem
+    # shellcheck disable=SC2034
+    for elem in "$@"; do
+        eval "$arr_name+=(\"\$elem\")"
+    done
+}
+
+# @description Delete an element from an array by index
+# @arg $1 string The name of the array variable (without $)
+# @arg $2 int The index to delete
+# @exitcode 0 Always succeeds
+# @example
+#   my_array=(a b c d)
+#   shlib::arr_delete my_array 1
+#   # my_array is now (a c d)
+shlib::arr_delete() {
+    local arr_name="$1"
+    local index="$2"
+    # shellcheck disable=SC1087
+    eval "unset '$arr_name[$index]'"
+    # shellcheck disable=SC1087
+    eval "$arr_name=(\"\${$arr_name[@]}\")"
+}
+
+# @description Get the number of elements in an array
+# @arg $1 string The name of the array variable (without $)
+# @stdout The number of elements in the array
+# @exitcode 0 Always succeeds
+# @example
+#   my_array=(a b c d e)
+#   shlib::arr_len my_array  # outputs 5
+shlib::arr_len() {
+    # shellcheck disable=SC2086
+    eval "echo \${#$1[@]}"
+}
+
+# @description Remove the last element from an array
+# @arg $1 string The name of the array variable (without $)
+# @exitcode 0 Always succeeds
+# @example
+#   my_array=(a b c d)
+#   shlib::arr_pop my_array
+#   # my_array is now (a b c)
+shlib::arr_pop() {
+    local arr_name="$1"
+    local len
+    # shellcheck disable=SC2086,SC1087
+    eval "len=\${#$arr_name[@]}"
+    [[ $len -eq 0 ]] && return 0
+    # shellcheck disable=SC1087
+    eval "unset '$arr_name[$((len-1))]'"
+}
+
+# @description Print array elements on one line with a separator
+# @arg $1 string The name of the array variable (without $)
+# @arg $2 string The separator (default: " ")
+# @stdout Array elements joined by separator
+# @exitcode 0 Always succeeds
+# @example
+#   my_array=(a b c)
+#   shlib::arr_print my_array      # outputs "a b c"
+#   shlib::arr_print my_array ","  # outputs "a,b,c"
+shlib::arr_print() {
+    local arr_name="$1"
+    # shellcheck disable=SC2034
+    local sep="${2:- }"
+    local len
+    # shellcheck disable=SC2086,SC1087
+    eval "len=\${#$arr_name[@]}"
+    [[ $len -eq 0 ]] && return 0
+    # shellcheck disable=SC2034
+    local result="" first=1 elem
+    # shellcheck disable=SC1087
+    eval "for elem in \"\${$arr_name[@]}\"; do
+        if [[ \$first -eq 1 ]]; then
+            result=\"\$elem\"
+            first=0
+        else
+            result=\"\$result\$sep\$elem\"
+        fi
+    done"
+    echo "$result"
+}
+
+# @description Print array elements one per line
+# @arg $1 string The name of the array variable (without $)
+# @stdout Each array element on its own line
+# @exitcode 0 Always succeeds
+# @example
+#   my_array=(a b c)
+#   shlib::arr_printn my_array
+#   # outputs:
+#   # a
+#   # b
+#   # c
+shlib::arr_printn() {
+    local arr_name="$1"
+    # shellcheck disable=SC1087
+    eval "printf '%s\n' \"\${$arr_name[@]}\""
+}
+
+# @description Reverse an array in place
+# @arg $1 string The name of the array variable (without $)
+# @exitcode 0 Always succeeds
+# @example
+#   my_array=(a b c d)
+#   shlib::arr_reverse my_array
+#   # my_array is now (d c b a)
+shlib::arr_reverse() {
+    local arr_name="$1"
+    # shellcheck disable=SC2034
+    local -a tmp
+    local i len
+    # shellcheck disable=SC1087
+    eval "len=\${#$arr_name[@]}"
+    for ((i = len - 1; i >= 0; i--)); do
+        # shellcheck disable=SC1087
+        eval "tmp+=(\"\${$arr_name[$i]}\")"
+    done
+    eval "$arr_name=(\"\${tmp[@]}\")"
+}
+
+# @description Sort an array in place (lexicographic order)
+# @arg $1 string The name of the array variable (without $)
+# @exitcode 0 Always succeeds
+# @example
+#   my_array=(cherry apple banana)
+#   shlib::arr_sort my_array
+#   # my_array is now (apple banana cherry)
+shlib::arr_sort() {
+    local arr_name="$1"
+    local IFS=$'\n'
+    # shellcheck disable=SC2207,SC1087
+    eval "$arr_name=(\$(printf '%s\n' \"\${$arr_name[@]}\" | sort))"
+}
