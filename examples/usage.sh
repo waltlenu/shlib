@@ -162,4 +162,23 @@ echo "arr_printn:"
 shlib::arr_printn items
 echo
 
+#
+# UI Functions
+#
+shlib::headern "UI Functions"
+
+# Spinner - runs a command while showing an animation
+echo "Running a command with spinner..."
+if shlib::spinner "Simulating work" sleep 1; then
+    shlib::einfon "Command completed successfully"
+else
+    shlib::eerrorn "Command failed"
+fi
+echo
+
+# Color table - display all ANSI colors and escape codes
+echo "Color table (showing first few lines):"
+shlib::color_table
+echo
+
 shlib::einfon "All examples completed!"
