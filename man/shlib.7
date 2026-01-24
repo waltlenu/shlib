@@ -1,5 +1,5 @@
 .\" shlib - A shell library of reusable functions
-.TH SHLIB 7 "January 2026" "shlib 0.1.1" "Shell Library"
+.TH SHLIB 7 "January 2026" "shlib 0.1.2" "Shell Library"
 .SH NAME
 shlib \- a shell library of reusable Bash functions
 .SH SYNOPSIS
@@ -27,6 +27,12 @@ Print the library version to stdout.
 Check if
 .I command
 exists in PATH. Returns 0 if found, 1 otherwise.
+.TP
+.B shlib::list_functions
+List all shlib functions, one per line, sorted alphabetically.
+.TP
+.B shlib::list_variables
+List all shlib global variables (SHLIB_*), one per line, sorted alphabetically.
 .SS Outputs
 .TP
 .B shlib_logging(3)
@@ -53,21 +59,27 @@ Absolute path to the directory containing shlib.sh (readonly).
 .TP
 .B SHLIB_LOADED
 Set to 1 when library is loaded. Used for double-source protection (readonly).
+.SS ANSI Color Arrays
 .TP
-.B SHLIB_COLOR_RED
-ANSI escape code for red color (readonly).
+.B SHLIB_ANSI_COLOR_NAMES
+Array of 16 standard color names: Black, Red, Green, Yellow, Blue, Magenta, Cyan, White,
+and their bright variants (Bright Black, Bright Red, etc.). Index 0-7 are normal colors,
+8-15 are bright colors (readonly).
 .TP
-.B SHLIB_COLOR_YELLOW
-ANSI escape code for yellow color (readonly).
+.B SHLIB_ANSI_FG_CODES
+Array of 16 foreground color codes. Index 0-7 contain codes 30-37 (normal),
+index 8-15 contain codes 90-97 (bright) (readonly).
 .TP
-.B SHLIB_COLOR_BLUE
-ANSI escape code for blue color (readonly).
+.B SHLIB_ANSI_BG_CODES
+Array of 16 background color codes. Index 0-7 contain codes 40-47 (normal),
+index 8-15 contain codes 100-107 (bright) (readonly).
 .TP
-.B SHLIB_COLOR_RESET
-ANSI escape code to reset color (readonly).
+.B SHLIB_ANSI_STYLE_CODES
+Array of 9 text style codes: 0 (Normal), 1 (Bold), 2 (Dim), 3 (Italic),
+4 (Underline), 5 (Blink), 7 (Reverse), 8 (Hidden), 9 (Strikethrough) (readonly).
 .TP
-.B SHLIB_COLOR_BOLD
-ANSI escape code for bold text (readonly).
+.B SHLIB_ANSI_STYLE_NAMES
+Array of 9 text style names corresponding to SHLIB_ANSI_STYLE_CODES (readonly).
 .SH EXAMPLES
 Basic usage in a script:
 .PP

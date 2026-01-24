@@ -18,7 +18,7 @@ fi
 readonly SHLIB_LOADED=1
 
 # Library version
-readonly SHLIB_VERSION="0.1.1"
+readonly SHLIB_VERSION="0.1.2"
 
 # Detect library directory
 # shellcheck disable=SC2034,SC2155
@@ -50,20 +50,62 @@ shlib::command_exists() {
     command -v "$1" &>/dev/null
 }
 
+# @description List all shlib functions
+# @stdout One function name per line, sorted alphabetically
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::list_functions
+shlib::list_functions() {
+    declare -F | while read -r _ _ name; do
+        if [[ "$name" == shlib::* ]]; then
+            echo "$name"
+        fi
+    done | sort
+}
+
+# @description List all shlib global variables
+# @stdout One variable name per line, sorted alphabetically
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::list_variables
+shlib::list_variables() {
+    compgen -v | while read -r name; do
+        if [[ "$name" == SHLIB_* ]]; then
+            echo "$name"
+        fi
+    done | sort
+}
+
 #
-# Color Codes
+# ANSI Color Arrays
 #
 
-# shellcheck disable=SC2034
-readonly SHLIB_COLOR_RED='\033[0;31m'
-# shellcheck disable=SC2034
-readonly SHLIB_COLOR_YELLOW='\033[0;33m'
-# shellcheck disable=SC2034
-readonly SHLIB_COLOR_BLUE='\033[0;34m'
-# shellcheck disable=SC2034
-readonly SHLIB_COLOR_RESET='\033[0m'
-# shellcheck disable=SC2034
-readonly SHLIB_COLOR_BOLD='\033[1m'
+# 16 standard color names (8 normal + 8 bright)
+SHLIB_ANSI_COLOR_NAMES=(
+    "Black" "Red" "Green" "Yellow" "Blue" "Magenta" "Cyan" "White"
+    "Bright Black" "Bright Red" "Bright Green" "Bright Yellow"
+    "Bright Blue" "Bright Magenta" "Bright Cyan" "Bright White"
+)
+readonly SHLIB_ANSI_COLOR_NAMES
+
+# Foreground color codes (30-37 normal, 90-97 bright)
+SHLIB_ANSI_FG_CODES=(30 31 32 33 34 35 36 37 90 91 92 93 94 95 96 97)
+readonly SHLIB_ANSI_FG_CODES
+
+# Background color codes (40-47 normal, 100-107 bright)
+SHLIB_ANSI_BG_CODES=(40 41 42 43 44 45 46 47 100 101 102 103 104 105 106 107)
+readonly SHLIB_ANSI_BG_CODES
+
+# Text style codes
+SHLIB_ANSI_STYLE_CODES=(0 1 2 3 4 5 7 8 9)
+readonly SHLIB_ANSI_STYLE_CODES
+
+# Text style names
+SHLIB_ANSI_STYLE_NAMES=(
+    "Normal" "Bold" "Dim" "Italic" "Underline"
+    "Blink" "Reverse" "Hidden" "Strikethrough"
+)
+readonly SHLIB_ANSI_STYLE_NAMES
 
 #
 # Logging Functions
@@ -140,7 +182,7 @@ shlib::infon() {
 # @example
 #   shlib::cerror "Something went wrong"
 shlib::cerror() {
-    echo -ne "${SHLIB_COLOR_RED}error:${SHLIB_COLOR_RESET} $*" >&2
+    printf '\033[%sm%s\033[%sm %s' "${SHLIB_ANSI_FG_CODES[1]}" "error:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*" >&2
 }
 
 # @description Print a colorized warning message to stdout (without newline)
@@ -150,7 +192,7 @@ shlib::cerror() {
 # @example
 #   shlib::cwarn "This might cause issues"
 shlib::cwarn() {
-    echo -ne "${SHLIB_COLOR_YELLOW}warning:${SHLIB_COLOR_RESET} $*"
+    printf '\033[%sm%s\033[%sm %s' "${SHLIB_ANSI_FG_CODES[3]}" "warning:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*"
 }
 
 # @description Print a colorized info message to stdout (without newline)
@@ -160,7 +202,7 @@ shlib::cwarn() {
 # @example
 #   shlib::cinfo "Processing file"
 shlib::cinfo() {
-    echo -ne "${SHLIB_COLOR_BLUE}info:${SHLIB_COLOR_RESET} $*"
+    printf '\033[%sm%s\033[%sm %s' "${SHLIB_ANSI_FG_CODES[4]}" "info:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*"
 }
 
 # @description Print a colorized error message to stderr (with newline)
@@ -170,7 +212,7 @@ shlib::cinfo() {
 # @example
 #   shlib::cerrorn "Something went wrong"
 shlib::cerrorn() {
-    echo -e "${SHLIB_COLOR_RED}error:${SHLIB_COLOR_RESET} $*" >&2
+    printf '\033[%sm%s\033[%sm %s\n' "${SHLIB_ANSI_FG_CODES[1]}" "error:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*" >&2
 }
 
 # @description Print a colorized warning message to stdout (with newline)
@@ -180,7 +222,7 @@ shlib::cerrorn() {
 # @example
 #   shlib::cwarnn "This might cause issues"
 shlib::cwarnn() {
-    echo -e "${SHLIB_COLOR_YELLOW}warning:${SHLIB_COLOR_RESET} $*"
+    printf '\033[%sm%s\033[%sm %s\n' "${SHLIB_ANSI_FG_CODES[3]}" "warning:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*"
 }
 
 # @description Print a colorized info message to stdout (with newline)
@@ -190,7 +232,7 @@ shlib::cwarnn() {
 # @example
 #   shlib::cinfon "Processing complete"
 shlib::cinfon() {
-    echo -e "${SHLIB_COLOR_BLUE}info:${SHLIB_COLOR_RESET} $*"
+    printf '\033[%sm%s\033[%sm %s\n' "${SHLIB_ANSI_FG_CODES[4]}" "info:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*"
 }
 
 # @description Print a bold header message to stdout (without newline)
@@ -200,7 +242,7 @@ shlib::cinfon() {
 # @example
 #   shlib::header "Section Title"
 shlib::header() {
-    echo -ne "${SHLIB_COLOR_BOLD}$*${SHLIB_COLOR_RESET}"
+    printf '\033[%sm%s\033[%sm' "${SHLIB_ANSI_STYLE_CODES[1]}" "$*" "${SHLIB_ANSI_STYLE_CODES[0]}"
 }
 
 # @description Print a bold header message to stdout (with newline)
@@ -210,7 +252,7 @@ shlib::header() {
 # @example
 #   shlib::headern "Section Title"
 shlib::headern() {
-    echo -e "${SHLIB_COLOR_BOLD}$*${SHLIB_COLOR_RESET}"
+    printf '\033[%sm%s\033[%sm\n' "${SHLIB_ANSI_STYLE_CODES[1]}" "$*" "${SHLIB_ANSI_STYLE_CODES[0]}"
 }
 
 #
@@ -428,6 +470,54 @@ shlib::str_rtrim() {
     echo "${str%"${str##*[![:space:]]}"}"
 }
 
+# @description Split a string into an array using a separator
+# @arg $1 string The name of the array variable to store results (without $)
+# @arg $2 string The string to split
+# @arg $3 string The separator (default: " ")
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::str_split result "a,b,c" ","
+#   # result is now (a b c)
+shlib::str_split() {
+    local arr_name="$1"
+    local str="$2"
+    local sep="${3- }"
+
+    # Initialize array as empty
+    eval "$arr_name=()"
+
+    # Handle empty string
+    [[ -z "$str" ]] && return 0
+
+    # Handle empty separator - split into characters
+    if [[ -z "$sep" ]]; then
+        local i
+        for ((i = 0; i < ${#str}; i++)); do
+            eval "$arr_name+=(\"\${str:\$i:1}\")"
+        done
+        return 0
+    fi
+
+    # Split string by separator
+    local remaining="$str"
+    local part
+
+    while true; do
+        if [[ "$remaining" == *"$sep"* ]]; then
+            # shellcheck disable=SC2034
+            part="${remaining%%"$sep"*}"
+            eval "$arr_name+=(\"\$part\")"
+            remaining="${remaining#*"$sep"}"
+        else
+            # Last part (or only part if no separator found)
+            eval "$arr_name+=(\"\$remaining\")"
+            break
+        fi
+    done
+
+    return 0
+}
+
 #
 # Array Functions
 #
@@ -444,7 +534,7 @@ shlib::arr_append() {
     local arr_name="$1"
     shift
     local elem
-    # shellcheck disable=SC2034
+
     for elem in "$@"; do
         eval "$arr_name+=(\"\$elem\")"
     done
@@ -475,7 +565,6 @@ shlib::arr_delete() {
 #   my_array=(a b c d e)
 #   shlib::arr_len my_array  # outputs 5
 shlib::arr_len() {
-    # shellcheck disable=SC2086
     eval "echo \${#$1[@]}"
 }
 
@@ -489,11 +578,50 @@ shlib::arr_len() {
 shlib::arr_pop() {
     local arr_name="$1"
     local len
-    # shellcheck disable=SC2086,SC1087
+    # shellcheck disable=SC1087
     eval "len=\${#$arr_name[@]}"
     [[ $len -eq 0 ]] && return 0
     # shellcheck disable=SC1087
     eval "unset '$arr_name[$((len - 1))]'"
+}
+
+# @description Insert an element at a specific index in an array
+# @arg $1 string The name of the array variable (without $)
+# @arg $2 int The index at which to insert
+# @arg $3 string The element to insert
+# @exitcode 0 Always succeeds
+# @example
+#   my_array=(a b c d)
+#   shlib::arr_insert my_array 2 "X"
+#   # my_array is now (a b X c d)
+shlib::arr_insert() {
+    local arr_name="$1"
+    local index="$2"
+    local element="$3"
+    local -a result=()
+    local len idx
+
+    # shellcheck disable=SC1087
+    eval "len=\${#$arr_name[@]}"
+
+    # Clamp index to valid range
+    [[ $index -lt 0 ]] && index=0
+    [[ $index -gt $len ]] && index=$len
+
+    # Build new array with element inserted
+    for ((idx = 0; idx < index; idx++)); do
+        # shellcheck disable=SC1087
+        eval "result+=(\"\${$arr_name[$idx]}\")"
+    done
+
+    result+=("$element")
+
+    for ((idx = index; idx < len; idx++)); do
+        # shellcheck disable=SC1087
+        eval "result+=(\"\${$arr_name[$idx]}\")"
+    done
+
+    eval "$arr_name=(\"\${result[@]}\")"
 }
 
 # @description Print array elements on one line with a separator
@@ -510,10 +638,10 @@ shlib::arr_print() {
     # shellcheck disable=SC2034
     local sep="${2:- }"
     local len
-    # shellcheck disable=SC2086,SC1087
+    # shellcheck disable=SC1087
     eval "len=\${#$arr_name[@]}"
     [[ $len -eq 0 ]] && return 0
-    # shellcheck disable=SC2034
+    # shellcheck disable=SC2034,SC2178
     local result="" first=1 elem
     # shellcheck disable=SC1087
     eval "for elem in \"\${$arr_name[@]}\"; do
@@ -524,6 +652,7 @@ shlib::arr_print() {
             result=\"\$result\$sep\$elem\"
         fi
     done"
+    # shellcheck disable=SC2128
     echo "$result"
 }
 
@@ -575,8 +704,70 @@ shlib::arr_reverse() {
 shlib::arr_sort() {
     local arr_name="$1"
     local IFS=$'\n'
-    # shellcheck disable=SC2207,SC1087
+    # shellcheck disable=SC1087
     eval "$arr_name=(\$(printf '%s\n' \"\${$arr_name[@]}\" | sort))"
+}
+
+# @description Remove duplicate elements from an array (keeps first occurrence)
+# @arg $1 string The name of the array variable (without $)
+# @exitcode 0 Always succeeds
+# @example
+#   my_array=(a b a c b d)
+#   shlib::arr_uniq my_array
+#   # my_array is now (a b c d)
+shlib::arr_uniq() {
+    local arr_name="$1"
+    local -a result=()
+    local len idx elem found j
+
+    # shellcheck disable=SC1087
+    eval "len=\${#$arr_name[@]}"
+    [[ $len -eq 0 ]] && return 0
+
+    for ((idx = 0; idx < len; idx++)); do
+        # shellcheck disable=SC1087
+        eval "elem=\${$arr_name[$idx]}"
+        found=0
+        for ((j = 0; j < ${#result[@]}; j++)); do
+            if [[ "${result[$j]}" == "$elem" ]]; then
+                found=1
+                break
+            fi
+        done
+        if [[ $found -eq 0 ]]; then
+            result+=("$elem")
+        fi
+    done
+
+    eval "$arr_name=(\"\${result[@]}\")"
+}
+
+# @description Merge multiple arrays into a destination array
+# @arg $1 string The name of the destination array variable (without $)
+# @arg $@ string Names of source arrays to merge (without $)
+# @exitcode 0 Always succeeds
+# @example
+#   arr1=(a b)
+#   arr2=(c d)
+#   arr3=(e f)
+#   shlib::arr_merge result arr1 arr2 arr3
+#   # result is now (a b c d e f)
+shlib::arr_merge() {
+    local dest_name="$1"
+    shift
+
+    # Initialize destination as empty
+    eval "$dest_name=()"
+
+    local src_name len idx
+    for src_name in "$@"; do
+        # shellcheck disable=SC1087
+        eval "len=\${#$src_name[@]}"
+        for ((idx = 0; idx < len; idx++)); do
+            # shellcheck disable=SC1087
+            eval "$dest_name+=(\"\${$src_name[$idx]}\")"
+        done
+    done
 }
 
 #
@@ -623,91 +814,116 @@ shlib::spinner() {
     return $exit_code
 }
 
-# @description Print a table of all ANSI colors and escape codes
-# @stdout A formatted table showing foreground, background, and style combinations
+# @description Display ANSI text styles with codes and examples
+# @stdout A formatted table showing text styles
 # @exitcode 0 Always succeeds
 # @example
-#   shlib::color_table
-shlib::color_table() {
-    local fg
-    local -a fg_codes=(30 31 32 33 34 35 36 37 90 91 92 93 94 95 96 97)
-    local -a fg_names=("Black" "Red" "Green" "Yellow" "Blue" "Magenta" "Cyan" "White" "Bright Black" "Bright Red" "Bright Green" "Bright Yellow" "Bright Blue" "Bright Magenta" "Bright Cyan" "Bright White")
-    local -a bg_codes=(40 41 42 43 44 45 46 47 100 101 102 103 104 105 106 107)
-    local -a style_codes=(0 1 2 3 4 5 7 8 9)
-    local -a style_names=("Normal" "Bold" "Dim" "Italic" "Underline" "Blink" "Reverse" "Hidden" "Strikethrough")
-    local i j
+#   shlib::ansi_styles
+shlib::ansi_styles() {
+    local i
 
-    # Header
-    printf '\033[1m%s\033[0m\n\n' "ANSI Color and Escape Code Reference"
-
-    # Text Styles
     printf '\033[1m%s\033[0m\n' "Text Styles"
     printf '%-15s %-10s %s\n' "Style" "Code" "Example"
     printf '%s\n' "---------------------------------------"
-    for i in "${!style_codes[@]}"; do
-        printf '%-15s \\033[%-5sm \033[%sm%s\033[0m\n' "${style_names[$i]}" "${style_codes[$i]}" "${style_codes[$i]}" "Sample Text"
+    for i in "${!SHLIB_ANSI_STYLE_CODES[@]}"; do
+        printf '%-15s \\033[%-5sm \033[%sm%s\033[0m\n' "${SHLIB_ANSI_STYLE_NAMES[$i]}" "${SHLIB_ANSI_STYLE_CODES[$i]}" "${SHLIB_ANSI_STYLE_CODES[$i]}" "Sample Text"
     done
-    echo
+}
 
-    # Foreground Colors
+# @description Display 16 foreground ANSI color codes (30-37, 90-97)
+# @stdout A formatted table showing foreground colors
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::ansi_fg_colors
+shlib::ansi_fg_colors() {
+    local i
+
     printf '\033[1m%s\033[0m\n' "Foreground Colors"
     printf '%-20s %-10s %s\n' "Color" "Code" "Example"
     printf '%s\n' "-----------------------------------------------"
-    for i in "${!fg_codes[@]}"; do
-        printf '%-20s \\033[%-5sm \033[%sm%s\033[0m\n' "${fg_names[$i]}" "${fg_codes[$i]}" "${fg_codes[$i]}" "Sample Text"
+    for i in "${!SHLIB_ANSI_FG_CODES[@]}"; do
+        printf '%-20s \\033[%-5sm \033[%sm%s\033[0m\n' "${SHLIB_ANSI_COLOR_NAMES[$i]}" "${SHLIB_ANSI_FG_CODES[$i]}" "${SHLIB_ANSI_FG_CODES[$i]}" "Sample Text"
     done
-    echo
+}
 
-    # Background Colors
+# @description Display 16 background ANSI color codes (40-47, 100-107)
+# @stdout A formatted table showing background colors
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::ansi_bg_colors
+shlib::ansi_bg_colors() {
+    local fg i
+
     printf '\033[1m%s\033[0m\n' "Background Colors"
     printf '%-20s %-10s %s\n' "Color" "Code" "Example"
     printf '%s\n' "-----------------------------------------------"
-    for i in "${!bg_codes[@]}"; do
+    for i in "${!SHLIB_ANSI_BG_CODES[@]}"; do
         # Use contrasting foreground for visibility
-        if [[ ${bg_codes[$i]} -lt 44 ]] || [[ ${bg_codes[$i]} -ge 100 && ${bg_codes[$i]} -lt 104 ]]; then
+        if [[ ${SHLIB_ANSI_BG_CODES[$i]} -lt 44 ]] || [[ ${SHLIB_ANSI_BG_CODES[$i]} -ge 100 && ${SHLIB_ANSI_BG_CODES[$i]} -lt 104 ]]; then
             fg=97 # Bright white for dark backgrounds
         else
             fg=30 # Black for light backgrounds
         fi
-        printf '%-20s \\033[%-5sm \033[%s;%sm%s\033[0m\n' "${fg_names[$i]}" "${bg_codes[$i]}" "${bg_codes[$i]}" "$fg" " Sample Text "
+        printf '%-20s \\033[%-5sm \033[%s;%sm%s\033[0m\n' "${SHLIB_ANSI_COLOR_NAMES[$i]}" "${SHLIB_ANSI_BG_CODES[$i]}" "${SHLIB_ANSI_BG_CODES[$i]}" "$fg" " Sample Text "
     done
-    echo
+}
 
-    # Color Matrix (FG x BG)
+# @description Display standard foreground/background color combinations matrix
+# @stdout A matrix of standard FG (30-37) x BG (40-47) combinations
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::ansi_color_matrix
+shlib::ansi_color_matrix() {
+    local i j
+
     printf '\033[1m%s\033[0m\n' "Foreground / Background Combinations (Standard Colors)"
     printf '%-8s' ""
-    for j in 40 41 42 43 44 45 46 47; do
+    for j in "${SHLIB_ANSI_BG_CODES[@]:0:8}"; do
         printf ' %-5s' "$j"
     done
     echo
     printf '%s\n' "--------------------------------------------------------"
-    for i in 30 31 32 33 34 35 36 37; do
+    for i in "${SHLIB_ANSI_FG_CODES[@]:0:8}"; do
         printf '%-8s' "$i"
-        for j in 40 41 42 43 44 45 46 47; do
+        for j in "${SHLIB_ANSI_BG_CODES[@]:0:8}"; do
             printf ' \033[%s;%sm %-3s \033[0m' "$i" "$j" "Txt"
         done
         echo
     done
-    echo
+}
 
-    # Bright Color Matrix
+# @description Display bright foreground/background color combinations matrix
+# @stdout A matrix of bright FG (90-97) x BG (100-107) combinations
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::ansi_color_matrix_bright
+shlib::ansi_color_matrix_bright() {
+    local i j
+
     printf '\033[1m%s\033[0m\n' "Foreground / Background Combinations (Bright Colors)"
     printf '%-8s' ""
-    for j in 100 101 102 103 104 105 106 107; do
+    for j in "${SHLIB_ANSI_BG_CODES[@]:8:8}"; do
         printf ' %-5s' "$j"
     done
     echo
     printf '%s\n' "----------------------------------------------------------------"
-    for i in 90 91 92 93 94 95 96 97; do
+    for i in "${SHLIB_ANSI_FG_CODES[@]:8:8}"; do
         printf '%-8s' "$i"
-        for j in 100 101 102 103 104 105 106 107; do
+        for j in "${SHLIB_ANSI_BG_CODES[@]:8:8}"; do
             printf ' \033[%s;%sm %-3s \033[0m' "$i" "$j" "Txt"
         done
         echo
     done
-    echo
+}
 
-    # 256 Color palette
+# @description Display the 256 color palette
+# @stdout The 256 color palette with standard colors, 216 colors, and grayscale
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::ansi_256_palette
+shlib::ansi_256_palette() {
+    local i
+
     printf '\033[1m%s\033[0m\n' "256 Color Palette (\\033[38;5;Nm for FG, \\033[48;5;Nm for BG)"
     echo "Standard Colors (0-15):"
     for i in {0..15}; do
@@ -727,15 +943,4 @@ shlib::color_table() {
         printf '\033[48;5;%sm %3s \033[0m' "$i" "$i"
     done
     echo
-    echo
-
-    # Usage examples
-    printf '\033[1m%s\033[0m\n' "Usage Examples"
-    printf '%s\n' "-----------------------------------------------"
-    printf '%s\n' "Foreground:   printf '\\033[31mRed text\\033[0m'"
-    printf '%s\n' "Background:   printf '\\033[44mBlue background\\033[0m'"
-    printf '%s\n' "Combined:     printf '\\033[1;33;44mBold yellow on blue\\033[0m'"
-    printf '%s\n' "256 Color FG: printf '\\033[38;5;208mOrange text\\033[0m'"
-    printf '%s\n' "256 Color BG: printf '\\033[48;5;27mBlue background\\033[0m'"
-    printf '%s\n' "Reset:        printf '\\033[0m'"
 }
