@@ -1,0 +1,45 @@
+.\" shlib - A shell library of reusable functions
+.TH SHLIB_EXEC 3 "January 2026" "shlib 0.1.3" "Shell Library"
+.SH NAME
+shlib_exec \- Command execution functions from the shlib library
+.SH SYNOPSIS
+.B source
+.I /path/to/shlib.sh
+.SH DESCRIPTION
+.B shlib_exec
+provides functions for command execution.
+Requires Bash version 3 or higher.
+.SH FUNCTIONS
+.SS Validation
+.TP
+.BI shlib::command_exists " command"
+Check if
+.I command
+exists in PATH. Returns 0 if found, 1 otherwise.
+.SH EXAMPLES
+Check if a command exists:
+.PP
+.RS
+.nf
+#!/usr/bin/env bash
+source /path/to/shlib/shlib.sh
+
+# Check if a command exists
+shlib::command_exists "commandname"
+.fi
+.RE
+.SH FILES
+.TP
+.I examples/exec.sh
+Example script demonstrating execution functions.
+.SH EXIT STATUS
+.TP
+.B shlib::command_exists
+Returns 0 if command exists, 1 otherwise.
+.SH SEE ALSO
+.BR shlib (7),
+.BR shlib_logging (3)
+.SH AUTHORS
+shlib was created by waltlenu.
+.SH LICENSE
+MIT License. See LICENSE file for details.

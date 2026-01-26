@@ -4,6 +4,10 @@ setup() {
     load 'test_helper'
 }
 
+@test "bats version is 1.5.0 or higher" {
+    bats_require_minimum_version "1.5.0"
+}
+
 @test "library loads successfully" {
     [[ -n "${SHLIB_LOADED}" ]]
 }
@@ -80,14 +84,6 @@ setup() {
     [[ "${result}" == "${SHLIB_VERSION}" ]]
 }
 
-@test "shlib::command_exists finds existing command" {
-    shlib::command_exists bash
-}
-
-@test "shlib::command_exists returns false for missing command" {
-    ! shlib::command_exists nonexistent_command_12345
-}
-
 @test "shlib::list_functions returns function names" {
     run shlib::list_functions
     [[ "$status" -eq 0 ]]
@@ -105,7 +101,7 @@ setup() {
     run shlib::list_functions
     while IFS= read -r line; do
         [[ "$line" == shlib::* ]]
-    done <<< "$output"
+    done <<<"$output"
 }
 
 @test "shlib::list_variables returns variable names" {
@@ -126,5 +122,5 @@ setup() {
     run shlib::list_variables
     while IFS= read -r line; do
         [[ "$line" == SHLIB_* ]]
-    done <<< "$output"
+    done <<<"$output"
 }

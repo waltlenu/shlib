@@ -1,5 +1,5 @@
 .\" shlib - A shell library of reusable functions
-.TH SHLIB_UI 3 "January 2026" "shlib 0.1.2" "Shell Library"
+.TH SHLIB_UI 3 "January 2026" "shlib 0.1.3" "Shell Library"
 .SH NAME
 shlib_ui \- User interface functions from the shlib library
 .SH SYNOPSIS
@@ -11,6 +11,17 @@ provides user interface functions for terminal interactions such as
 spinners and progress indicators.
 Requires Bash version 3 or higher.
 .SH FUNCTIONS
+.SS Headers
+.TP
+.BI shlib::header " message"
+Print
+.I message
+to stdout in bold (without trailing newline).
+.TP
+.BI shlib::headern " message"
+Print
+.I message
+to stdout in bold (with trailing newline).
 .SS Spinner
 .TP
 .BI shlib::spinner " message command [args...]"
@@ -22,6 +33,49 @@ while displaying an animated spinner with
 .IR message .
 The spinner uses Unicode braille characters for smooth animation.
 Returns the exit code of the executed command.
+.SS Horizontal Rules
+.TP
+.BI shlib::hr " [label] [width] [char]"
+Draw a horizontal divider line. If
+.I label
+is provided, it is centered in the line.
+.I width
+defaults to 40,
+.I char
+defaults to \(lq\-\(rq (box-drawing horizontal line).
+.TP
+.BI shlib::hrn " [label] [width] [char]"
+Same as
+.B shlib::hr
+but with a trailing newline.
+.SS Status Indicators
+.TP
+.BI shlib::status_ok " message"
+Print a green checkmark (\[u2714]) followed by
+.IR message .
+.TP
+.BI shlib::status_okn " message"
+Same as
+.B shlib::status_ok
+but with a trailing newline.
+.TP
+.BI shlib::status_fail " message"
+Print a red X (\[u2716]) followed by
+.IR message .
+.TP
+.BI shlib::status_failn " message"
+Same as
+.B shlib::status_fail
+but with a trailing newline.
+.TP
+.BI shlib::status_pending " message"
+Print a yellow hourglass (\[u23f3]) followed by
+.IR message .
+.TP
+.BI shlib::status_pendingn " message"
+Same as
+.B shlib::status_pending
+but with a trailing newline.
 .SS ANSI Color Reference
 .TP
 .B shlib::ansi_styles
@@ -84,6 +138,10 @@ shlib::ansi_color_matrix_bright
 shlib::ansi_256_palette | less -R
 .fi
 .RE
+.SH FILES
+.TP
+.I examples/ui.sh
+Example script demonstrating UI functions.
 .SH EXIT STATUS
 .TP
 .B shlib::spinner

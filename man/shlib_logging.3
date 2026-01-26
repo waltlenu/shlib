@@ -1,5 +1,5 @@
 .\" shlib - A shell library of reusable functions
-.TH SHLIB_LOGGING 3 "January 2026" "shlib 0.1.2" "Shell Library"
+.TH SHLIB_LOGGING 3 "January 2026" "shlib 0.1.3" "Shell Library"
 .SH NAME
 shlib_logging \-  Logging functions from the shlib library
 .SH SYNOPSIS
@@ -160,14 +160,8 @@ echo "Using shlib version $(shlib::version)"
 .RE
 .SH FILES
 .TP
-.I shlib.sh
-The library file to source.
-.TP
-.I tests/*.bats
-Test files using the Bats testing framework.
-.TP
-.I examples/basic_usage.sh
-Example script demonstrating library usage.
+.I examples/logging.sh
+Example script demonstrating logging functions.
 .SH EXIT STATUS
 Functions that check conditions return 0 on success and 1 on failure.
 Logging functions always return 0.

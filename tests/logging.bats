@@ -4,16 +4,6 @@ setup() {
     load 'test_helper'
 }
 
-@test "shlib::header outputs bold message" {
-    run shlib::header "test header"
-    [[ "${output}" == $'\033[1mtest header\033[0m' ]]
-}
-
-@test "shlib::headern outputs bold message" {
-    run shlib::headern "test header"
-    [[ "${output}" == $'\033[1mtest header\033[0m' ]]
-}
-
 @test "shlib::error outputs to stderr" {
     run shlib::error "test message"
     [[ "${output}" == "error: test message" ]]
@@ -76,12 +66,12 @@ setup() {
 
 @test "shlib::eerror outputs emoji error to stderr" {
     run shlib::eerror "test message"
-    [[ "${output}" == "❌ test message" ]]
+    [[ "${output}" == "❌️  test message" ]]
 }
 
 @test "shlib::eerrorn outputs emoji error to stderr" {
     run shlib::eerrorn "test message"
-    [[ "${output}" == "❌ test message" ]]
+    [[ "${output}" == "❌️  test message" ]]
 }
 
 @test "shlib::ewarn outputs emoji warning" {
