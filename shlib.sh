@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC1087
 
 # shlib - A library of reusable Bash shell functions
 #
 # Usage:
 #   source /path/to/shlib/shlib.sh
-
+#
 # ShellCheck Exclusions:
 # - https://www.shellcheck.net/wiki/SC1087
-# shellcheck disable=SC1087
 
 # Prevent double-sourcing
 [[ -n "${SHLIB_LOADED:-}" ]] && return 0
@@ -457,6 +457,26 @@ shlib::str_rtrim() {
     echo "${str%"${str##*[![:space:]]}"}"
 }
 
+# @description Repeat a string N times
+# @arg $1 string The string to repeat
+# @arg $2 int The number of times to repeat (default: 1)
+# @stdout The repeated string
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::str_repeat "ab" 3  # outputs "ababab"
+#   shlib::str_repeat "-" 10  # outputs "----------"
+shlib::str_repeat() {
+    local str="$1"
+    local count="${2:-1}"
+    local result=""
+    local i
+
+    for ((i = 0; i < count; i++)); do
+        result="${result}${str}"
+    done
+    echo "$result"
+}
+
 # @description Split a string into an array using a separator
 # @arg $1 string The name of the array variable to store results (without $)
 # @arg $2 string The string to split
@@ -737,6 +757,360 @@ shlib::arr_merge() {
         for ((idx = 0; idx < len; idx++)); do
             eval "$dest_name+=(\"\${$src_name[$idx]}\")"
         done
+    done
+}
+
+#
+# Key-Value (Associative Array) Functions
+#
+# Note: These functions require Bash 4.0 or higher for associative array support.
+# Associative arrays are declared with: declare -A myarray
+#
+
+# @description Set a key-value pair in an associative array
+# @arg $1 string The name of the associative array variable (without $)
+# @arg $2 string The key to set
+# @arg $3 string The value to set
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A config
+#   shlib::kv_set config "host" "localhost"
+shlib::kv_set() {
+    local arr_name="$1"
+    local key="$2"
+    local value="$3"
+    eval "$arr_name[\"\$key\"]=\"\$value\""
+}
+
+# @description Get a value by key from an associative array
+# @arg $1 string The name of the associative array variable (without $)
+# @arg $2 string The key to look up
+# @stdout The value associated with the key
+# @exitcode 0 Key exists
+# @exitcode 1 Key not found
+# @example
+#   declare -A config
+#   config[host]="localhost"
+#   shlib::kv_get config "host"  # outputs: localhost
+shlib::kv_get() {
+    local arr_name="$1"
+    local key="$2"
+    local exists
+    eval "exists=\${$arr_name[\"\$key\"]+exists}"
+    if [[ -n "$exists" ]]; then
+        eval "echo \"\${$arr_name[\"\$key\"]}\""
+        return 0
+    fi
+    return 1
+}
+
+# @description Get a value by key with a fallback default
+# @arg $1 string The name of the associative array variable (without $)
+# @arg $2 string The key to look up
+# @arg $3 string The default value if key not found
+# @stdout The value associated with the key, or default if not found
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A config
+#   shlib::kv_get_default config "port" "8080"  # outputs: 8080
+shlib::kv_get_default() {
+    local arr_name="$1"
+    local key="$2"
+    local default="$3"
+    local exists
+    eval "exists=\${$arr_name[\"\$key\"]+exists}"
+    if [[ -n "$exists" ]]; then
+        eval "echo \"\${$arr_name[\"\$key\"]}\""
+    else
+        echo "$default"
+    fi
+}
+
+# @description Delete a key from an associative array
+# @arg $1 string The name of the associative array variable (without $)
+# @arg $2 string The key to delete
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A config
+#   config[host]="localhost"
+#   shlib::kv_delete config "host"
+shlib::kv_delete() {
+    local arr_name="$1"
+    local key="$2"
+    eval "unset '$arr_name[\"\$key\"]'"
+}
+
+# @description Check if a key exists in an associative array
+# @arg $1 string The name of the associative array variable (without $)
+# @arg $2 string The key to check
+# @exitcode 0 Key exists
+# @exitcode 1 Key does not exist
+# @example
+#   declare -A config
+#   config[host]="localhost"
+#   shlib::kv_exists config "host" && echo "exists"
+shlib::kv_exists() {
+    local arr_name="$1"
+    local key="$2"
+    local exists
+    eval "exists=\${$arr_name[\"\$key\"]+exists}"
+    [[ -n "$exists" ]]
+}
+
+# @description Remove all entries from an associative array
+# @arg $1 string The name of the associative array variable (without $)
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A config
+#   config[host]="localhost"
+#   config[port]="8080"
+#   shlib::kv_clear config
+shlib::kv_clear() {
+    local arr_name="$1"
+    eval "$arr_name=()"
+}
+
+# @description Get the count of entries in an associative array
+# @arg $1 string The name of the associative array variable (without $)
+# @stdout The number of key-value pairs
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A config
+#   config[host]="localhost"
+#   config[port]="8080"
+#   shlib::kv_len config  # outputs: 2
+shlib::kv_len() {
+    eval "echo \${#$1[@]}"
+}
+
+# @description Get all keys from an associative array into a regular array
+# @arg $1 string The name of the destination array variable (without $)
+# @arg $2 string The name of the associative array variable (without $)
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A config
+#   config[host]="localhost"
+#   config[port]="8080"
+#   shlib::kv_keys keys config
+#   # keys is now an array of: host port (order may vary)
+shlib::kv_keys() {
+    local dest_name="$1"
+    local arr_name="$2"
+    eval "$dest_name=(\"\${!$arr_name[@]}\")"
+}
+
+# @description Get all values from an associative array into a regular array
+# @arg $1 string The name of the destination array variable (without $)
+# @arg $2 string The name of the associative array variable (without $)
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A config
+#   config[host]="localhost"
+#   config[port]="8080"
+#   shlib::kv_values values config
+#   # values is now an array of: localhost 8080 (order may vary)
+shlib::kv_values() {
+    local dest_name="$1"
+    local arr_name="$2"
+    eval "$dest_name=(\"\${$arr_name[@]}\")"
+}
+
+# @description Print key-value pairs on one line with separators
+# @arg $1 string The name of the associative array variable (without $)
+# @arg $2 string Key-value separator (default: "=")
+# @arg $3 string Pair separator (default: " ")
+# @stdout Key-value pairs joined by separators
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A config
+#   config[host]="localhost"
+#   config[port]="8080"
+#   shlib::kv_print config           # outputs: host=localhost port=8080
+#   shlib::kv_print config ":" ", "  # outputs: host:localhost, port:8080
+shlib::kv_print() {
+    local arr_name="$1"
+    local kv_sep="${2:-=}"
+    local pair_sep="${3:- }"
+    local -a keys
+    local key first=1 output_str=""
+
+    eval "keys=(\"\${!$arr_name[@]}\")"
+    [[ ${#keys[@]} -eq 0 ]] && return 0
+
+    for key in "${keys[@]}"; do
+        local value
+        eval "value=\"\${$arr_name[\"\$key\"]}\""
+        if [[ $first -eq 1 ]]; then
+            output_str="${key}${kv_sep}${value}"
+            first=0
+        else
+            output_str="${output_str}${pair_sep}${key}${kv_sep}${value}"
+        fi
+    done
+    echo "$output_str"
+}
+
+# @description Print key-value pairs one per line
+# @arg $1 string The name of the associative array variable (without $)
+# @arg $2 string Key-value separator (default: "=")
+# @stdout Each key-value pair on its own line
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A config
+#   config[host]="localhost"
+#   config[port]="8080"
+#   shlib::kv_printn config
+#   # outputs:
+#   # host=localhost
+#   # port=8080
+shlib::kv_printn() {
+    local arr_name="$1"
+    local kv_sep="${2:-=}"
+    local -a keys
+    local key
+
+    eval "keys=(\"\${!$arr_name[@]}\")"
+    for key in "${keys[@]}"; do
+        local value
+        eval "value=\"\${$arr_name[\"\$key\"]}\""
+        echo "${key}${kv_sep}${value}"
+    done
+}
+
+# @description Check if a value exists in an associative array
+# @arg $1 string The name of the associative array variable (without $)
+# @arg $2 string The value to search for
+# @exitcode 0 Value exists
+# @exitcode 1 Value does not exist
+# @example
+#   declare -A config
+#   config[host]="localhost"
+#   shlib::kv_has_value config "localhost" && echo "found"
+shlib::kv_has_value() {
+    local arr_name="$1"
+    local search_value="$2"
+    local -a keys
+    local key
+
+    eval "keys=(\"\${!$arr_name[@]}\")"
+    for key in "${keys[@]}"; do
+        local value
+        eval "value=\"\${$arr_name[\"\$key\"]}\""
+        if [[ "$value" == "$search_value" ]]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+# @description Find all keys with a specific value
+# @arg $1 string The name of the destination array variable (without $)
+# @arg $2 string The name of the associative array variable (without $)
+# @arg $3 string The value to search for
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A roles
+#   roles[alice]="admin"
+#   roles[bob]="user"
+#   roles[carol]="admin"
+#   shlib::kv_find admins roles "admin"
+#   # admins is now: alice carol
+shlib::kv_find() {
+    local dest_name="$1"
+    local arr_name="$2"
+    local search_value="$3"
+    local -a keys
+    local key
+
+    eval "$dest_name=()"
+    eval "keys=(\"\${!$arr_name[@]}\")"
+    for key in "${keys[@]}"; do
+        local value
+        eval "value=\"\${$arr_name[\"\$key\"]}\""
+        if [[ "$value" == "$search_value" ]]; then
+            eval "$dest_name+=(\"\$key\")"
+        fi
+    done
+}
+
+# @description Copy an associative array to another
+# @arg $1 string The name of the destination associative array (without $)
+# @arg $2 string The name of the source associative array (without $)
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A original
+#   original[host]="localhost"
+#   declare -A copy
+#   shlib::kv_copy copy original
+shlib::kv_copy() {
+    local dest_name="$1"
+    local src_name="$2"
+    local -a keys
+    local key
+
+    eval "$dest_name=()"
+    eval "keys=(\"\${!$src_name[@]}\")"
+    for key in "${keys[@]}"; do
+        local value
+        eval "value=\"\${$src_name[\"\$key\"]}\""
+        eval "$dest_name[\"\$key\"]=\"\$value\""
+    done
+}
+
+# @description Merge multiple associative arrays (later arrays override earlier)
+# @arg $1 string The name of the destination associative array (without $)
+# @arg $@ string Names of source associative arrays to merge (without $)
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A defaults
+#   defaults[host]="localhost"
+#   defaults[port]="80"
+#   declare -A overrides
+#   overrides[port]="8080"
+#   declare -A result
+#   shlib::kv_merge result defaults overrides
+#   # result is now: host=localhost port=8080
+shlib::kv_merge() {
+    local dest_name="$1"
+    shift
+
+    eval "$dest_name=()"
+    local src_name
+    for src_name in "$@"; do
+        local -a keys
+        local key
+        eval "keys=(\"\${!$src_name[@]}\")"
+        for key in "${keys[@]}"; do
+            local value
+            eval "value=\"\${$src_name[\"\$key\"]}\""
+            eval "$dest_name[\"\$key\"]=\"\$value\""
+        done
+    done
+}
+
+# @description Apply a transformation command to all values
+# @arg $1 string The name of the associative array variable (without $)
+# @arg $2 string The command to apply (receives value via stdin, outputs to stdout)
+# @exitcode 0 Always succeeds
+# @example
+#   declare -A data
+#   data[name]="hello"
+#   data[greeting]="world"
+#   shlib::kv_map data 'tr a-z A-Z'
+#   # data is now: name=HELLO greeting=WORLD
+shlib::kv_map() {
+    local arr_name="$1"
+    local cmd="$2"
+    local -a keys
+    local key
+
+    eval "keys=(\"\${!$arr_name[@]}\")"
+    for key in "${keys[@]}"; do
+        local value new_value
+        eval "value=\"\${$arr_name[\"\$key\"]}\""
+        # shellcheck disable=SC2034
+        new_value=$(echo "$value" | eval "$cmd")
+        eval "$arr_name[\"\$key\"]=\"\$new_value\""
     done
 }
 
@@ -1052,4 +1426,294 @@ shlib::ansi_256_palette() {
         printf '\033[48;5;%sm %3s \033[0m' "$i" "$i"
     done
     echo
+}
+
+#
+# Date and Time Functions
+#
+
+# @description Get current Unix timestamp
+# @stdout The current Unix timestamp in seconds
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::dt_now  # outputs: 1704067200
+shlib::dt_now() {
+    date +%s
+}
+
+# @description Get current datetime in ISO 8601 format
+# @arg $1 string Optional: "local" for local time, default is UTC
+# @stdout Current datetime in ISO 8601 format
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::dt_now_iso         # outputs: 2024-01-01T12:00:00Z
+#   shlib::dt_now_iso local   # outputs: 2024-01-01T07:00:00-05:00
+shlib::dt_now_iso() {
+    local zone="${1:-}"
+    if [[ "$zone" == "local" ]]; then
+        date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/'
+    else
+        date -u +%Y-%m-%dT%H:%M:%SZ
+    fi
+}
+
+# @description Get current date as YYYY-MM-DD
+# @stdout Current date in YYYY-MM-DD format
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::dt_today  # outputs: 2024-01-01
+shlib::dt_today() {
+    date +%Y-%m-%d
+}
+
+# @description Format Unix timestamp with format string
+# @arg $1 int Unix timestamp
+# @arg $2 string Format string (strftime compatible)
+# @stdout Formatted date/time string
+# @exitcode 0 Success
+# @exitcode 1 Invalid timestamp or format
+# @example
+#   shlib::dt_from_unix 1704067200 "%Y-%m-%d"  # outputs: 2024-01-01
+#   shlib::dt_from_unix 1704067200 "%H:%M:%S"  # outputs: 12:00:00
+shlib::dt_from_unix() {
+    local timestamp="$1"
+    local format="$2"
+
+    # Try BSD date first (macOS)
+    if date -r "$timestamp" +"$format" 2>/dev/null; then
+        return 0
+    fi
+
+    # Try GNU date (Linux)
+    if date -d "@$timestamp" +"$format" 2>/dev/null; then
+        return 0
+    fi
+
+    return 1
+}
+
+# @description Parse date string to Unix timestamp
+# @arg $1 string Date string to parse
+# @arg $2 string Optional format string for BSD date (e.g., "%Y-%m-%d")
+# @stdout Unix timestamp
+# @exitcode 0 Success
+# @exitcode 1 Invalid date string
+# @example
+#   shlib::dt_to_unix "2024-01-01"              # outputs: 1704067200
+#   shlib::dt_to_unix "01/15/2024" "%m/%d/%Y"   # with format for BSD
+shlib::dt_to_unix() {
+    local datestr="$1"
+    local format="${2:-}"
+
+    # Try GNU date first (more flexible parsing)
+    if date -d "$datestr" +%s 2>/dev/null; then
+        return 0
+    fi
+
+    # Try BSD date with format
+    if [[ -n "$format" ]]; then
+        if date -j -f "$format" "$datestr" +%s 2>/dev/null; then
+            return 0
+        fi
+    fi
+
+    # Try common formats with BSD date
+    local fmt
+    for fmt in "%Y-%m-%d" "%Y-%m-%d %H:%M:%S" "%Y/%m/%d" "%m/%d/%Y"; do
+        if date -j -f "$fmt" "$datestr" +%s 2>/dev/null; then
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+# @description Add time units to timestamp
+# @arg $1 int Unix timestamp
+# @arg $2 int Amount to add (can be negative)
+# @arg $3 string Unit: seconds, minutes, hours, days, weeks
+# @stdout New Unix timestamp
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::dt_add 1704067200 1 days    # add 1 day
+#   shlib::dt_add 1704067200 -2 hours  # subtract 2 hours
+shlib::dt_add() {
+    local timestamp="$1"
+    local amount="$2"
+    local unit="$3"
+    local multiplier=1
+
+    case "$unit" in
+        second | seconds) multiplier=1 ;;
+        minute | minutes) multiplier=60 ;;
+        hour | hours) multiplier=3600 ;;
+        day | days) multiplier=86400 ;;
+        week | weeks) multiplier=604800 ;;
+        *) multiplier=1 ;;
+    esac
+
+    echo $((timestamp + amount * multiplier))
+}
+
+# @description Calculate difference between timestamps
+# @arg $1 int First Unix timestamp
+# @arg $2 int Second Unix timestamp
+# @arg $3 string Optional unit: seconds (default), minutes, hours, days, weeks
+# @stdout Difference (ts1 - ts2) in specified unit (integer division)
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::dt_diff 1704153600 1704067200          # outputs: 86400 (seconds)
+#   shlib::dt_diff 1704153600 1704067200 hours    # outputs: 24
+#   shlib::dt_diff 1704153600 1704067200 days     # outputs: 1
+shlib::dt_diff() {
+    local ts1="$1"
+    local ts2="$2"
+    local unit="${3:-seconds}"
+    local diff=$((ts1 - ts2))
+    local divisor=1
+
+    case "$unit" in
+        second | seconds) divisor=1 ;;
+        minute | minutes) divisor=60 ;;
+        hour | hours) divisor=3600 ;;
+        day | days) divisor=86400 ;;
+        week | weeks) divisor=604800 ;;
+        *) divisor=1 ;;
+    esac
+
+    echo $((diff / divisor))
+}
+
+# @description Check if timestamp A is before timestamp B
+# @arg $1 int First Unix timestamp
+# @arg $2 int Second Unix timestamp
+# @exitcode 0 ts1 < ts2
+# @exitcode 1 ts1 >= ts2
+# @example
+#   shlib::dt_is_before 1704067200 1704153600 && echo "earlier"
+shlib::dt_is_before() {
+    [[ "$1" -lt "$2" ]]
+}
+
+# @description Check if timestamp A is after timestamp B
+# @arg $1 int First Unix timestamp
+# @arg $2 int Second Unix timestamp
+# @exitcode 0 ts1 > ts2
+# @exitcode 1 ts1 <= ts2
+# @example
+#   shlib::dt_is_after 1704153600 1704067200 && echo "later"
+shlib::dt_is_after() {
+    [[ "$1" -gt "$2" ]]
+}
+
+# @description Format seconds as human-readable duration
+# @arg $1 int Number of seconds
+# @arg $2 string Optional format: short (default), long, compact
+# @stdout Human-readable duration string
+# @exitcode 0 Always succeeds
+# @example
+#   shlib::dt_duration 90061              # outputs: 1d 1h 1m 1s
+#   shlib::dt_duration 90061 long         # outputs: 1 day, 1 hour, 1 minute, 1 second
+#   shlib::dt_duration 90061 compact      # outputs: 1d1h1m1s
+shlib::dt_duration() {
+    local seconds="$1"
+    local format="${2:-short}"
+    local negative=""
+
+    # Handle negative durations
+    if [[ $seconds -lt 0 ]]; then
+        negative="-"
+        seconds=$((-seconds))
+    fi
+
+    local days=$((seconds / 86400))
+    local hours=$(((seconds % 86400) / 3600))
+    local mins=$(((seconds % 3600) / 60))
+    local secs=$((seconds % 60))
+
+    local output=""
+
+    case "$format" in
+        long)
+            local parts=()
+            [[ $days -gt 0 ]] && parts+=("$days day$([[ $days -ne 1 ]] && echo "s")")
+            [[ $hours -gt 0 ]] && parts+=("$hours hour$([[ $hours -ne 1 ]] && echo "s")")
+            [[ $mins -gt 0 ]] && parts+=("$mins minute$([[ $mins -ne 1 ]] && echo "s")")
+            [[ $secs -gt 0 || ${#parts[@]} -eq 0 ]] && parts+=("$secs second$([[ $secs -ne 1 ]] && echo "s")")
+
+            local i
+            for ((i = 0; i < ${#parts[@]}; i++)); do
+                [[ $i -gt 0 ]] && output+=", "
+                output+="${parts[$i]}"
+            done
+            ;;
+        compact)
+            [[ $days -gt 0 ]] && output+="${days}d"
+            [[ $hours -gt 0 ]] && output+="${hours}h"
+            [[ $mins -gt 0 ]] && output+="${mins}m"
+            [[ $secs -gt 0 || -z "$output" ]] && output+="${secs}s"
+            ;;
+        short | *)
+            [[ $days -gt 0 ]] && output+="${days}d "
+            [[ $hours -gt 0 ]] && output+="${hours}h "
+            [[ $mins -gt 0 ]] && output+="${mins}m "
+            [[ $secs -gt 0 || -z "$output" ]] && output+="${secs}s"
+            output="${output% }" # trim trailing space
+            ;;
+    esac
+
+    echo "${negative}${output}"
+}
+
+# @description Format elapsed time since start timestamp
+# @arg $1 int Start Unix timestamp
+# @arg $2 string Optional format: short (default), long, compact
+# @stdout Elapsed time as human-readable duration
+# @exitcode 0 Always succeeds
+# @example
+#   start=$(shlib::dt_now)
+#   sleep 5
+#   shlib::dt_elapsed "$start"  # outputs: 5s
+shlib::dt_elapsed() {
+    local start="$1"
+    local format="${2:-short}"
+    local now
+    now=$(date +%s)
+    local elapsed=$((now - start))
+    shlib::dt_duration "$elapsed" "$format"
+}
+
+# @description Check if date string is valid
+# @arg $1 string Date string to validate
+# @arg $2 string Optional format string for BSD date
+# @exitcode 0 Valid date
+# @exitcode 1 Invalid date
+# @example
+#   shlib::dt_is_valid "2024-01-01" && echo "valid"
+#   shlib::dt_is_valid "not-a-date" || echo "invalid"
+shlib::dt_is_valid() {
+    local datestr="$1"
+    local format="${2:-}"
+
+    # Try GNU date first
+    if date -d "$datestr" +%s &>/dev/null; then
+        return 0
+    fi
+
+    # Try BSD date with format
+    if [[ -n "$format" ]]; then
+        if date -j -f "$format" "$datestr" +%s &>/dev/null; then
+            return 0
+        fi
+    fi
+
+    # Try common formats with BSD date
+    local fmt
+    for fmt in "%Y-%m-%d" "%Y-%m-%d %H:%M:%S" "%Y/%m/%d" "%m/%d/%Y"; do
+        if date -j -f "$fmt" "$datestr" +%s &>/dev/null; then
+            return 0
+        fi
+    done
+
+    return 1
 }
