@@ -104,7 +104,7 @@ shlib::version() {
 }
 
 #
-# Execution
+# System
 #
 
 # @description Check if a command exists in PATH
@@ -112,9 +112,182 @@ shlib::version() {
 # @exitcode 0 Command exists
 # @exitcode 1 Command not found
 # @example
-#   shlib::command_exists git
-shlib::command_exists() {
+#   shlib::cmd_exists git
+shlib::cmd_exists() {
     command -v "$1" &>/dev/null
+}
+
+# @description Run a command protected by file-based locking
+# @arg $1 string Path to the lock file (a .lock directory will be created)
+# @arg $2 int Timeout in seconds to acquire lock (0=non-blocking, -1=wait forever)
+# @arg $@ string The command and its arguments
+# @stdout Command output (if any)
+# @stderr Command errors (if any)
+# @exitcode 0 Command completed successfully
+# @exitcode 1 Failed to acquire lock within timeout, or invalid arguments
+# @exitcode * Command's exit code if lock was acquired
+# @example
+#   shlib::cmd_locked /tmp/myapp 5 ./deploy.sh      # wait up to 5s for lock
+#   shlib::cmd_locked /tmp/myapp 0 ./critical.sh    # fail immediately if locked
+#   shlib::cmd_locked /tmp/myapp -1 ./process.sh    # wait forever for lock
+shlib::cmd_locked() {
+    local lockfile="$1"
+    local timeout="$2"
+    shift 2
+
+    # Validate lockfile path
+    if [[ -z "$lockfile" ]]; then
+        return 1
+    fi
+
+    # Validate timeout is an integer (including negative)
+    if ! [[ "$timeout" =~ ^-?[0-9]+$ ]]; then
+        return 1
+    fi
+
+    # Validate command is provided
+    if [[ $# -eq 0 ]]; then
+        return 1
+    fi
+
+    local lockdir="${lockfile}.lock"
+    local pidfile="${lockdir}/pid"
+    local start_time elapsed exit_code lock_pid
+
+    start_time=$(date +%s)
+
+    # Try to acquire lock
+    while true; do
+        # mkdir is atomic on POSIX systems - portable locking mechanism
+        if mkdir "$lockdir" 2>/dev/null; then
+            # Got the lock, write our PID for stale detection
+            echo $$ >"$pidfile"
+
+            # Run command
+            "$@"
+            exit_code=$?
+
+            # Release lock
+            rm -rf "$lockdir"
+
+            return $exit_code
+        fi
+
+        # Check for stale lock (holding process no longer exists)
+        if [[ -f "$pidfile" ]]; then
+            lock_pid=$(cat "$pidfile" 2>/dev/null)
+            if [[ -n "$lock_pid" ]] && ! kill -0 "$lock_pid" 2>/dev/null; then
+                # Stale lock, try to remove it and retry
+                rm -rf "$lockdir" 2>/dev/null
+                continue
+            fi
+        fi
+
+        # Check timeout
+        if [[ $timeout -eq 0 ]]; then
+            # Non-blocking mode, fail immediately
+            return 1
+        elif [[ $timeout -gt 0 ]]; then
+            elapsed=$(($(date +%s) - start_time))
+            if [[ $elapsed -ge $timeout ]]; then
+                return 1
+            fi
+        fi
+        # timeout -1 means wait forever
+
+        # Wait before retrying (0.1s if available, 1s fallback for older systems)
+        sleep 0.1 2>/dev/null || sleep 1
+    done
+}
+
+# @description Retry a command multiple times with optional delay
+# @arg $1 int Maximum number of attempts
+# @arg $2 int Delay in seconds between attempts (0 for no delay)
+# @arg $@ string The command and its arguments
+# @stdout Command output from the successful attempt (if any)
+# @stderr Command errors (if any)
+# @exitcode 0 Command succeeded within max attempts
+# @exitcode 1 All attempts failed
+# @example
+#   shlib::cmd_retry 3 1 curl -f http://example.com   # retry 3 times, 1s delay
+#   shlib::cmd_retry 5 0 test -f /path/to/file        # retry 5 times, no delay
+shlib::cmd_retry() {
+    local max_attempts="$1"
+    local delay="$2"
+    shift 2
+
+    # Validate max_attempts is a positive number
+    if ! [[ "$max_attempts" =~ ^[0-9]+$ ]] || [[ "$max_attempts" -le 0 ]]; then
+        return 1
+    fi
+
+    # Validate delay is a non-negative number
+    if ! [[ "$delay" =~ ^[0-9]+$ ]]; then
+        return 1
+    fi
+
+    local attempt=1
+    while [[ $attempt -le $max_attempts ]]; do
+        if "$@"; then
+            return 0
+        fi
+
+        if [[ $attempt -lt $max_attempts ]] && [[ $delay -gt 0 ]]; then
+            sleep "$delay"
+        fi
+
+        ((attempt++))
+    done
+
+    return 1
+}
+
+# @description Run a command with a timeout
+# @arg $1 int Timeout in seconds
+# @arg $@ string The command and its arguments
+# @stdout Command output (if any)
+# @stderr Command errors (if any)
+# @exitcode 0 Command completed successfully within timeout
+# @exitcode 124 Command timed out
+# @exitcode * Command's exit code if it completed before timeout
+# @example
+#   shlib::cmd_timeout 5 sleep 2    # succeeds
+#   shlib::cmd_timeout 1 sleep 10   # times out with exit code 124
+shlib::cmd_timeout() {
+    local timeout="$1"
+    shift
+
+    # Validate timeout is a positive number
+    if ! [[ "$timeout" =~ ^[0-9]+$ ]] || [[ "$timeout" -le 0 ]]; then
+        return 1
+    fi
+
+    # Run command in background
+    "$@" &
+    local cmd_pid=$!
+
+    # Start a watchdog timer in background
+    (
+        sleep "$timeout"
+        kill -0 "$cmd_pid" 2>/dev/null && kill -TERM "$cmd_pid" 2>/dev/null
+    ) &
+    local watchdog_pid=$!
+
+    # Wait for command to complete
+    local exit_code
+    wait "$cmd_pid" 2>/dev/null
+    exit_code=$?
+
+    # Kill the watchdog if command finished first
+    kill -0 "$watchdog_pid" 2>/dev/null && kill "$watchdog_pid" 2>/dev/null
+    wait "$watchdog_pid" 2>/dev/null
+
+    # Check if command was killed by timeout (SIGTERM = 143, or we check if it was killed)
+    if [[ $exit_code -eq 143 ]] || [[ $exit_code -eq 137 ]]; then
+        return 124
+    fi
+
+    return $exit_code
 }
 
 #
@@ -123,182 +296,236 @@ shlib::command_exists() {
 
 # @description Print a colorized error message to stderr (without newline)
 # @arg $@ string The error message to print
-# @stderr The message prefixed with red "error: "
+# @stderr The message prefixed with ISO8601 timestamp and red "error: "
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::cerror "Something went wrong"
+#   # outputs: [2024-01-01T12:00:00-05:00] error: Something went wrong
 shlib::cerror() {
-    printf '\033[%sm%s\033[%sm %s' "${SHLIB_ANSI_FG_CODES[1]}" "error:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*" >&2
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    printf '[%s] \033[%sm%s\033[%sm %s' "$ts" "${SHLIB_ANSI_FG_CODES[1]}" "error:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*" >&2
 }
 
 # @description Print a colorized error message to stderr (with newline)
 # @arg $@ string The error message to print
-# @stderr The message prefixed with red "error: " followed by newline
+# @stderr The message prefixed with ISO8601 timestamp and red "error: " followed by newline
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::cerrorn "Something went wrong"
+#   # outputs: [2024-01-01T12:00:00-05:00] error: Something went wrong
 shlib::cerrorn() {
-    printf '\033[%sm%s\033[%sm %s\n' "${SHLIB_ANSI_FG_CODES[1]}" "error:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*" >&2
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    printf '[%s] \033[%sm%s\033[%sm %s\n' "$ts" "${SHLIB_ANSI_FG_CODES[1]}" "error:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*" >&2
 }
 
 # @description Print a colorized info message to stdout (without newline)
 # @arg $@ string The info message to print
-# @stdout The message prefixed with blue "info: "
+# @stdout The message prefixed with ISO8601 timestamp and blue "info: "
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::cinfo "Processing file"
+#   # outputs: [2024-01-01T12:00:00-05:00] info: Processing file
 shlib::cinfo() {
-    printf '\033[%sm%s\033[%sm %s' "${SHLIB_ANSI_FG_CODES[4]}" "info:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*"
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    printf '[%s] \033[%sm%s\033[%sm %s' "$ts" "${SHLIB_ANSI_FG_CODES[4]}" "info:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*"
 }
 
 # @description Print a colorized info message to stdout (with newline)
 # @arg $@ string The info message to print
-# @stdout The message prefixed with blue "info: " followed by newline
+# @stdout The message prefixed with ISO8601 timestamp and blue "info: " followed by newline
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::cinfon "Processing complete"
+#   # outputs: [2024-01-01T12:00:00-05:00] info: Processing complete
 shlib::cinfon() {
-    printf '\033[%sm%s\033[%sm %s\n' "${SHLIB_ANSI_FG_CODES[4]}" "info:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*"
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    printf '[%s] \033[%sm%s\033[%sm %s\n' "$ts" "${SHLIB_ANSI_FG_CODES[4]}" "info:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*"
 }
 
 # @description Print a colorized warning message to stdout (without newline)
 # @arg $@ string The warning message to print
-# @stdout The message prefixed with yellow "warning: "
+# @stdout The message prefixed with ISO8601 timestamp and yellow "warning: "
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::cwarn "This might cause issues"
+#   # outputs: [2024-01-01T12:00:00-05:00] warning: This might cause issues
 shlib::cwarn() {
-    printf '\033[%sm%s\033[%sm %s' "${SHLIB_ANSI_FG_CODES[3]}" "warning:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*"
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    printf '[%s] \033[%sm%s\033[%sm %s' "$ts" "${SHLIB_ANSI_FG_CODES[3]}" "warning:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*"
 }
 
 # @description Print a colorized warning message to stdout (with newline)
 # @arg $@ string The warning message to print
-# @stdout The message prefixed with yellow "warning: " followed by newline
+# @stdout The message prefixed with ISO8601 timestamp and yellow "warning: " followed by newline
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::cwarnn "This might cause issues"
+#   # outputs: [2024-01-01T12:00:00-05:00] warning: This might cause issues
 shlib::cwarnn() {
-    printf '\033[%sm%s\033[%sm %s\n' "${SHLIB_ANSI_FG_CODES[3]}" "warning:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*"
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    printf '[%s] \033[%sm%s\033[%sm %s\n' "$ts" "${SHLIB_ANSI_FG_CODES[3]}" "warning:" "${SHLIB_ANSI_STYLE_CODES[0]}" "$*"
 }
 
 # @description Print an emoji error message to stderr (without newline)
 # @arg $@ string The error message to print
-# @stderr The message prefixed with "❌️ "
+# @stderr The message prefixed with ISO8601 timestamp and "❌️ "
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::eerror "Something went wrong"
+#   # outputs: [2024-01-01T12:00:00-05:00] ❌️  Something went wrong
 shlib::eerror() {
-    echo -n "❌️  $*" >&2
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    echo -n "[$ts] ❌️  $*" >&2
 }
 
 # @description Print an emoji error message to stderr (with newline)
 # @arg $@ string The error message to print
-# @stderr The message prefixed with "❌️ " followed by newline
+# @stderr The message prefixed with ISO8601 timestamp and "❌️ " followed by newline
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::eerrorn "Something went wrong"
+#   # outputs: [2024-01-01T12:00:00-05:00] ❌️  Something went wrong
 shlib::eerrorn() {
-    echo "❌️  $*" >&2
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    echo "[$ts] ❌️  $*" >&2
 }
 
 # @description Print an emoji info message to stdout (without newline)
 # @arg $@ string The info message to print
-# @stdout The message prefixed with "ℹ️ "
+# @stdout The message prefixed with ISO8601 timestamp and "ℹ️ "
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::einfo "Processing file"
+#   # outputs: [2024-01-01T12:00:00-05:00] ℹ️  Processing file
 shlib::einfo() {
-    echo -n "ℹ️  $*"
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    echo -n "[$ts] ℹ️  $*"
 }
 
 # @description Print an emoji info message to stdout (with newline)
 # @arg $@ string The info message to print
-# @stdout The message prefixed with "ℹ️ " followed by newline
+# @stdout The message prefixed with ISO8601 timestamp and "ℹ️ " followed by newline
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::einfon "Processing complete"
+#   # outputs: [2024-01-01T12:00:00-05:00] ℹ️  Processing complete
 shlib::einfon() {
-    echo "ℹ️  $*"
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    echo "[$ts] ℹ️  $*"
 }
 
 # @description Print an error message to stderr (without newline)
 # @arg $@ string The error message to print
-# @stderr The message prefixed with "error: "
+# @stderr The message prefixed with ISO8601 timestamp and "error: "
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::error "Something went wrong"
+#   # outputs: [2024-01-01T12:00:00-05:00] error: Something went wrong
 shlib::error() {
-    echo -n "error: $*" >&2
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    echo -n "[$ts] error: $*" >&2
 }
 
 # @description Print an error message to stderr (with newline)
 # @arg $@ string The error message to print
-# @stderr The message prefixed with "error: " followed by newline
+# @stderr The message prefixed with ISO8601 timestamp and "error: " followed by newline
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::errorn "Something went wrong"
+#   # outputs: [2024-01-01T12:00:00-05:00] error: Something went wrong
 shlib::errorn() {
-    echo "error: $*" >&2
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    echo "[$ts] error: $*" >&2
 }
 
 # @description Print an emoji warning message to stdout (without newline)
 # @arg $@ string The warning message to print
-# @stdout The message prefixed with "⚠️ "
+# @stdout The message prefixed with ISO8601 timestamp and "⚠️ "
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::ewarn "This might cause issues"
+#   # outputs: [2024-01-01T12:00:00-05:00] ⚠️  This might cause issues
 shlib::ewarn() {
-    echo -n "⚠️  $*"
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    echo -n "[$ts] ⚠️  $*"
 }
 
 # @description Print an emoji warning message to stdout (with newline)
 # @arg $@ string The warning message to print
-# @stdout The message prefixed with "⚠️ " followed by newline
+# @stdout The message prefixed with ISO8601 timestamp and "⚠️ " followed by newline
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::ewarnn "This might cause issues"
+#   # outputs: [2024-01-01T12:00:00-05:00] ⚠️  This might cause issues
 shlib::ewarnn() {
-    echo "⚠️  $*"
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    echo "[$ts] ⚠️  $*"
 }
 
 # @description Print an info message to stdout (without newline)
 # @arg $@ string The info message to print
-# @stdout The message prefixed with "info: "
+# @stdout The message prefixed with ISO8601 timestamp and "info: "
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::info "Processing file"
+#   # outputs: [2024-01-01T12:00:00-05:00] info: Processing file
 shlib::info() {
-    echo -n "info: $*"
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    echo -n "[$ts] info: $*"
 }
 
 # @description Print an info message to stdout (with newline)
 # @arg $@ string The info message to print
-# @stdout The message prefixed with "info: " followed by newline
+# @stdout The message prefixed with ISO8601 timestamp and "info: " followed by newline
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::infon "Processing complete"
+#   # outputs: [2024-01-01T12:00:00-05:00] info: Processing complete
 shlib::infon() {
-    echo "info: $*"
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    echo "[$ts] info: $*"
 }
 
 # @description Print a warning message to stdout (without newline)
 # @arg $@ string The warning message to print
-# @stdout The message prefixed with "warning: "
+# @stdout The message prefixed with ISO8601 timestamp and "warning: "
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::warn "This might cause issues"
+#   # outputs: [2024-01-01T12:00:00-05:00] warning: This might cause issues
 shlib::warn() {
-    echo -n "warning: $*"
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    echo -n "[$ts] warning: $*"
 }
 
 # @description Print a warning message to stdout (with newline)
 # @arg $@ string The warning message to print
-# @stdout The message prefixed with "warning: " followed by newline
+# @stdout The message prefixed with ISO8601 timestamp and "warning: " followed by newline
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::warnn "This might cause issues"
+#   # outputs: [2024-01-01T12:00:00-05:00] warning: This might cause issues
 shlib::warnn() {
-    echo "warning: $*"
+    local ts
+    ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
+    echo "[$ts] warning: $*"
 }
 
 #
