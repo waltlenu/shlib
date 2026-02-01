@@ -27,7 +27,7 @@ readonly SHLIB_LOADED=1
 set -euo pipefail
 
 # Library version
-readonly SHLIB_VERSION="0.3.5"
+readonly SHLIB_VERSION="0.3.6"
 
 # Detect library directory
 # shellcheck disable=SC2034,SC2155
@@ -940,41 +940,6 @@ shlib::dt_is_before() {
     [[ "$1" -lt "$2" ]]
 }
 
-# @description Check if date string is valid
-# @arg $1 string Date string to validate
-# @arg $2 string Optional format string for BSD date
-# @exitcode 0 Valid date
-# @exitcode 1 Invalid date
-# @example
-#   shlib::dt_is_valid "2024-01-01" && echo "valid"
-#   shlib::dt_is_valid "not-a-date" || echo "invalid"
-shlib::dt_is_valid() {
-    local datestr="$1"
-    local format="${2:-}"
-
-    # Try GNU date first
-    if date -d "$datestr" +%s &>/dev/null; then
-        return 0
-    fi
-
-    # Try BSD date with format
-    if [[ -n "$format" ]]; then
-        if date -j -f "$format" "$datestr" +%s &>/dev/null; then
-            return 0
-        fi
-    fi
-
-    # Try common formats with BSD date
-    local fmt
-    for fmt in "%Y-%m-%d" "%Y-%m-%d %H:%M:%S" "%Y/%m/%d" "%m/%d/%Y"; do
-        if date -j -f "$fmt" "$datestr" +%s &>/dev/null; then
-            return 0
-        fi
-    done
-
-    return 1
-}
-
 # @description Get current Unix timestamp
 # @stdout The current Unix timestamp in seconds
 # @exitcode 0 Always succeeds
@@ -998,42 +963,6 @@ shlib::dt_now_iso() {
     else
         date -u +%Y-%m-%dT%H:%M:%SZ
     fi
-}
-
-# @description Parse date string to Unix timestamp
-# @arg $1 string Date string to parse
-# @arg $2 string Optional format string for BSD date (e.g., "%Y-%m-%d")
-# @stdout Unix timestamp
-# @exitcode 0 Success
-# @exitcode 1 Invalid date string
-# @example
-#   shlib::dt_to_unix "2024-01-01"              # outputs: 1704067200
-#   shlib::dt_to_unix "01/15/2024" "%m/%d/%Y"   # with format for BSD
-shlib::dt_to_unix() {
-    local datestr="$1"
-    local format="${2:-}"
-
-    # Try GNU date first (more flexible parsing)
-    if date -d "$datestr" +%s 2>/dev/null; then
-        return 0
-    fi
-
-    # Try BSD date with format
-    if [[ -n "$format" ]]; then
-        if date -j -f "$format" "$datestr" +%s 2>/dev/null; then
-            return 0
-        fi
-    fi
-
-    # Try common formats with BSD date
-    local fmt
-    for fmt in "%Y-%m-%d" "%Y-%m-%d %H:%M:%S" "%Y/%m/%d" "%m/%d/%Y"; do
-        if date -j -f "$fmt" "$datestr" +%s 2>/dev/null; then
-            return 0
-        fi
-    done
-
-    return 1
 }
 
 # @description Get current date as YYYY-MM-DD

@@ -1,5 +1,5 @@
 .\" shlib - A shell library of reusable functions
-.TH SHLIB_DT 3 "February 2026" "shlib 0.3.5" "Shell Library"
+.TH SHLIB_DT 3 "February 2026" "shlib 0.3.6" "Shell Library"
 .SH NAME
 shlib_dt \- Date and time functions from the shlib library
 .SH SYNOPSIS
@@ -36,14 +36,6 @@ Format a Unix
 using the strftime-compatible
 .IR format .
 Returns exit code 1 if formatting fails.
-.TP
-.BI shlib::dt_to_unix " datestr" " [format]"
-Parse a date string to Unix timestamp.
-The optional
-.I format
-is used for BSD date parsing (e.g., "%Y-%m-%d").
-GNU date parses most formats automatically.
-Returns exit code 1 if parsing fails.
 .SS Arithmetic
 .TP
 .BI shlib::dt_add " timestamp amount unit"
@@ -97,15 +89,6 @@ Output the elapsed time since
 timestamp.
 Uses the same format options as
 .BR shlib::dt_duration .
-.SS Validation
-.TP
-.BI shlib::dt_is_valid " datestr" " [format]"
-Return 0 if
-.I datestr
-is a valid date, 1 otherwise.
-The optional
-.I format
-is used for BSD date parsing.
 .SH EXAMPLES
 Get current time:
 .PP
@@ -118,20 +101,6 @@ now=$(shlib::dt_now)
 echo "Current timestamp: $now"
 echo "ISO format: $(shlib::dt_now_iso)"
 echo "Today: $(shlib::dt_today)"
-.fi
-.RE
-.PP
-Format and parse dates:
-.PP
-.RS
-.nf
-# Format a timestamp
-ts=1704067200
-shlib::dt_from_unix "$ts" "%Y-%m-%d %H:%M:%S"
-
-# Parse a date string
-ts=$(shlib::dt_to_unix "2024-01-01")
-echo "Parsed: $ts"
 .fi
 .RE
 .PP
@@ -206,14 +175,8 @@ Example script demonstrating date and time functions.
 .B shlib::dt_from_unix
 Returns 0 on success, 1 if formatting fails.
 .TP
-.B shlib::dt_to_unix
-Returns 0 on success, 1 if parsing fails.
-.TP
 .B shlib::dt_is_before, shlib::dt_is_after
 Returns 0 if comparison is true, 1 otherwise.
-.TP
-.B shlib::dt_is_valid
-Returns 0 if date is valid, 1 otherwise.
 .TP
 .B All other functions
 Always return 0.
