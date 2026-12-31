@@ -5,7 +5,7 @@
 #                                                                      #
 #  shlib - A library of reusable Bash shell functions (examples)       #
 #                                                                      #
-#  Usage: bash shlib.example.bash                                      #
+#  Usage: bash -c shlib.example.bash                                   #
 #  License: MIT                                                        #
 #                                                                      #
 ########################################################################

@@ -6,7 +6,7 @@
 #  shlib - BATS tests                                                  #
 #                                                                      #
 #  Usage: bats shlib.bats                                              #
-#  License: GPL-3.0-or-later                                           #
+#  License: MIT                                           #
 #                                                                      #
 ########################################################################
 
@@ -2845,7 +2845,7 @@ check_timestamp_prefix() {
 #  shlib - BATS tests                                                  #
 #                                                                      #
 #  Usage: bats shlib.bats                                              #
-#  License: GPL-3.0-or-later                                           #
+#  License: MIT                                           #
 #                                                                      #
 #  References:                                                         #
 #  - https://github.com/waltlenu/shlib                                 #

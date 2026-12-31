@@ -18,11 +18,6 @@ jobs:
               with:
                   fetch-depth: 0
 
-            - name: Generate changelog
-              run: make changelog
-              env:
-                  GITHUB_REPOSITORY: ${{ github.repository }}
-
             - name: Get release info
               id: release_info
               run: |
@@ -41,9 +36,8 @@ jobs:
               with:
                   tag_name: ${{ steps.release_info.outputs.tag_name }}
                   name: ${{ steps.release_info.outputs.tag_name }}
-                  body_path: changelog.md
                   draft: false
                   prerelease: ${{ steps.release_info.outputs.prerelease }}
-                  generate_release_notes: false
+                  generate_release_notes: true
               env:
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

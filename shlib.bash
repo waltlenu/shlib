@@ -6,7 +6,7 @@
 #  shlib - A library of reusable Bash shell functions                  #
 #                                                                      #
 #  Usage: source /path/to/shlib/shlib.bash                             #
-#  License: GPL-3.0-or-later                                           #
+#  License: MIT                                           #
 #                                                                      #
 ########################################################################
 
@@ -2013,7 +2013,7 @@ shlib::ui_spinner() {
 #  shlib - A library of reusable Bash shell functions                  #
 #                                                                      #
 #  Usage: source /path/to/shlib/shlib.bash                             #
-#  License: GPL-3.0-or-later                                           #
+#  License: MIT                                           #
 #                                                                      #
 #  References:                                                         #
 #  - https://github.com/waltlenu/shlib                                 #

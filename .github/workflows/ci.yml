@@ -14,15 +14,11 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v5
 
-            - name: Install shfmt
-              run: |
-                  curl -sS https://webinstall.dev/shfmt | bash
-                  echo "$HOME/.local/bin" >> $GITHUB_PATH
+            - name: Install mise
+              uses: jdx/mise-action@v2
 
-            - name: Install dependencies
-              run: |
-                  sudo apt-get update
-                  sudo apt-get install -y bats shellcheck
+            - name: Install tool dependencies
+              run: mise install
 
-            - name: Run CI checks
-              run: make check
+            - name: Run build and checks
+              run: make all
