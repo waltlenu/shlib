@@ -1,10 +1,10 @@
 #
 ########################################################################
 #                                                                      #
-#  {{ .project }} - BATS tests                                                  #
+#  shlib - BATS tests                                                  #
 #                                                                      #
 #  Usage: bats shlib.bats                                              #
-#  License: {{ .license }}                                           #
+#  License: MIT                                                        #
 #                                                                      #
 #  References:                                                         #
 #  - https://github.com/waltlenu/shlib                                 #

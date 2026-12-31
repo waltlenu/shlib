@@ -19,10 +19,12 @@ import (
 	"fmt"
 	htmltemplate "html/template"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"text/template"
+	"time"
 )
 
 // ---------------------------------------------------------------------
@@ -638,6 +640,90 @@ func loadValues(jsonPath string, kvPairs []string) (map[string]any, error) {
 	return data, nil
 }
 
+// devVersion is the fallback template version when no version is
+// provided by git tags, the JSON values file, or key=value overrides.
+const devVersion = "0.0.0-dev"
+
+// gitValues detects template values from the git repository at dir.
+// The version comes from an exact-match tag on HEAD (a leading "v" is
+// stripped, so tag "v0.6.5" yields "0.6.5"); the date comes from the
+// HEAD commit's committer date in YYYY-MM-DD form. Exact match only:
+// commits between releases get no version from git, never a stale one.
+// The date is commit-content-addressed, so rendering the same commit
+// is deterministic. Returns an error when dir is not inside a git work
+// tree (or git is unavailable); callers should treat that as "no git".
+func gitValues(dir string) (map[string]any, error) {
+	git := func(args ...string) *exec.Cmd {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		return cmd
+	}
+	if err := git("rev-parse", "--is-inside-work-tree").Run(); err != nil {
+		return nil, fmt.Errorf("not inside a git work tree: %w", err)
+	}
+
+	data := make(map[string]any)
+
+	// Date from the HEAD commit's committer date (short ISO form).
+	if out, err := git("log", "-1", "--format=%cs", "HEAD").Output(); err == nil {
+		if d := strings.TrimSpace(string(out)); d != "" {
+			data["date"] = d
+		}
+	}
+
+	// Version from an exact-match tag on HEAD, if one exists.
+	if out, err := git("describe", "--tags", "--exact-match", "HEAD").Output(); err == nil {
+		if tag := strings.TrimSpace(string(out)); tag != "" {
+			data["version"] = strings.TrimPrefix(tag, "v")
+		}
+	}
+
+	return data, nil
+}
+
+// resolveValues builds the template data map with layered sources,
+// lowest priority first:
+//
+//  1. JSON values file (may be empty).
+//  2. Git detection at dir (exact-match tag on HEAD -> version,
+//     HEAD commit date -> date); skipped when not in a git work tree.
+//  3. key=value overrides (highest priority, as in loadValues).
+//
+// If no source provides a version, the dev default devVersion is set.
+// If no source provides a date, the current date (YYYY-MM-DD) is used —
+// only reachable outside a git work tree, where no commit date exists.
+func resolveValues(jsonPath string, kvPairs []string, dir string) (map[string]any, error) {
+	data, err := loadValues(jsonPath, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	// Git layer overrides JSON values.
+	if gitData, err := gitValues(dir); err == nil {
+		for k, v := range gitData {
+			data[k] = v
+		}
+	}
+
+	// key=value overrides win over everything.
+	kv, err := parseKVPairs(kvPairs)
+	if err != nil {
+		return nil, err
+	}
+	for k, v := range kv {
+		data[k] = v
+	}
+
+	if s, _ := data["version"].(string); s == "" {
+		data["version"] = devVersion
+	}
+	if s, _ := data["date"].(string); s == "" {
+		data["date"] = time.Now().Format("2006-01-02")
+	}
+
+	return data, nil
+}
+
 // useHTMLEngine reports whether the template at path should be rendered
 // using html/template based on its filename. Templates whose effective
 // extension (after stripping .gotmpl / .tmpl) is .html or .htm use the
@@ -733,6 +819,12 @@ func usage(color bool) {
   file. Key=value arguments are always treated as strings. JSON values
   can be any type (strings, numbers, booleans, arrays, objects).
 
+  Additionally, inside a git repository the version is auto-detected
+  from an exact-match tag on HEAD (leading "v" stripped) and the date
+  from the HEAD commit date. key=value overrides win over both; without
+  any version source the default is 0.0.0-dev, and without any date
+  source the current date is used.
+
   Template files named *.html.gotmpl (or *.htm.gotmpl) are rendered
   with html/template for contextual auto-escaping. All other files
   use text/template.
@@ -809,8 +901,10 @@ func run() error {
 		return fmt.Errorf("-o/--output is required")
 	}
 
-	// Step 1: Load values from JSON file and/or key=value args.
-	data, err := loadValues(cfg.valuesPath, cfg.kvPairs)
+	// Step 1: Load values from JSON file, git detection (tag on HEAD ->
+	// version, commit date -> date), and key=value args, in that order
+	// of increasing priority. Falls back to the dev version default.
+	data, err := resolveValues(cfg.valuesPath, cfg.kvPairs, ".")
 	if err != nil {
 		return err
 	}

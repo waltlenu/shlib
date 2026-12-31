@@ -1,7 +1,0 @@
-{
-    "project": "shlib",
-    "description": "A library of reusable Bash shell functions",
-    "license": "MIT",
-    "version": "0.6.5",
-    "date": "December 2026"
-}

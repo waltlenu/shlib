@@ -1,10 +1,10 @@
 #
 ########################################################################
 #                                                                      #
-#  {{ .project }} - {{ .description }}                  #
+#  shlib - A library of reusable Bash shell functions                  #
 #                                                                      #
 #  Usage: source /path/to/shlib/shlib.bash                             #
-#  License: {{ .license }}                                           #
+#  License: MIT                                                        #
 #                                                                      #
 #  References:                                                         #
 #  - https://github.com/waltlenu/shlib                                 #

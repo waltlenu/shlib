@@ -6,7 +6,7 @@
 #  shlib - A library of reusable Bash shell functions                  #
 #                                                                      #
 #  Usage: source /path/to/shlib/shlib.bash                             #
-#  License: MIT                                           #
+#  License: MIT                                                        #
 #                                                                      #
 ########################################################################
 
@@ -29,7 +29,7 @@ readonly SHLIB_LOADED=1
 set -euo pipefail
 
 # Library version
-readonly SHLIB_VERSION="0.6.5"
+readonly SHLIB_VERSION="0.0.0-dev"
 
 # Detect library directory
 # shellcheck disable=SC2034,SC2155
@@ -498,10 +498,12 @@ shlib::cmd_timeout() {
     local cmd_pid=$!
 
     # Start a watchdog timer in background
+    # Redirect its fds so the sleep child, if orphaned when the watchdog is
+    # killed, cannot hold the caller's stdout pipe open until the timeout
     (
         sleep "$timeout"
         kill -0 "$cmd_pid" 2>/dev/null && kill -TERM "$cmd_pid" 2>/dev/null
-    ) &
+    ) </dev/null >/dev/null 2>&1 &
     local watchdog_pid=$!
 
     # Wait for command to complete
@@ -2013,7 +2015,7 @@ shlib::ui_spinner() {
 #  shlib - A library of reusable Bash shell functions                  #
 #                                                                      #
 #  Usage: source /path/to/shlib/shlib.bash                             #
-#  License: MIT                                           #
+#  License: MIT                                                        #
 #                                                                      #
 #  References:                                                         #
 #  - https://github.com/waltlenu/shlib                                 #

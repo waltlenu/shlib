@@ -17,7 +17,7 @@ go build -o hack/render hack/render.go
 go test ./hack/
 
 for f in shlib.bash shlib.bats shlib.example.bash shlib.7; do
-  ./hack/render -f params.json -t "tmpl/$f.gotmpl" -o "$f"
+  ./hack/render -t "tmpl/$f.gotmpl" -o "$f"
 done
 """
 
@@ -41,9 +41,14 @@ description = "Run Bats unit tests"
 depends = ["build"]
 run = "bats shlib.bats"
 
+[tasks.docs]
+description = "Render the HTML documentation site (index.html)"
+depends = ["build"]
+run = "./hack/render -t tmpl/docs.html.gotmpl -o index.html"
+
 [tasks.all]
-description = "Run all checks (build + lint + format + test)"
-depends = ["build", "lint", "format", "test"]
+description = "Run all checks (build + lint + format + test + docs)"
+depends = ["build", "lint", "format", "test", "docs"]
 run = "echo 'All checks passed'"
 
 [tasks.example]

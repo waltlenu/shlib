@@ -23,10 +23,12 @@ shlib::cmd_timeout() {
     local cmd_pid=$!
 
     # Start a watchdog timer in background
+    # Redirect its fds so the sleep child, if orphaned when the watchdog is
+    # killed, cannot hold the caller's stdout pipe open until the timeout
     (
         sleep "$timeout"
         kill -0 "$cmd_pid" 2>/dev/null && kill -TERM "$cmd_pid" 2>/dev/null
-    ) &
+    ) </dev/null >/dev/null 2>&1 &
     local watchdog_pid=$!
 
     # Wait for command to complete

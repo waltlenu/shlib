@@ -38,5 +38,5 @@ calls.
 .BR shellcheck (1),
 .BR bats (1)
 .SH LICENSE
-{{ .license }} license.
+MIT license.
 See LICENSE file for details.

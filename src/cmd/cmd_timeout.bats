@@ -4,6 +4,18 @@
     [ "$output" = "hello" ]
 }
 
+@test "shlib::cmd_timeout captured output returns before timeout" {
+    local start end
+    start=$(date +%s)
+    run shlib::cmd_timeout 5 echo "hello"
+    end=$(date +%s)
+    [ "$status" -eq 0 ]
+    [ "$output" = "hello" ]
+    # Without the watchdog fd redirect, the orphaned sleep holds the output
+    # pipe open and this takes the full 5s timeout
+    [ $((end - start)) -lt 3 ]
+}
+
 @test "shlib::cmd_timeout fails with invalid timeout" {
     bats_require_minimum_version "1.5.0"
     run ! shlib::cmd_timeout 0 true

@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // writeTestFile creates a file in dir with the given name and content,
@@ -154,6 +156,158 @@ func TestLoadValuesNoInputs(t *testing.T) {
 	}
 	if len(data) != 0 {
 		t.Errorf("expected empty map, got %v", data)
+	}
+}
+
+// --- gitValues / resolveValues tests ---
+
+// gitTestRepo initializes a git repository in dir with a single commit
+// and, when tag is non-empty, a tag on that commit. Git global/system
+// config is disabled for these commands so user settings (signing,
+// editor, hooks) cannot make the tests interactive. It calls t.Fatal
+// on any git error.
+func gitTestRepo(t *testing.T, dir, tag string) {
+	t.Helper()
+	run := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(),
+			"GIT_CONFIG_GLOBAL=/dev/null",
+			"GIT_CONFIG_NOSYSTEM=1",
+		)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	run("init", "-q")
+	run("config", "user.email", "test@example.com")
+	run("config", "user.name", "Test")
+	writeTestFile(t, dir, "file.txt", "content\n")
+	run("add", "file.txt")
+	run("commit", "-q", "-m", "initial")
+	if tag != "" {
+		run("tag", tag)
+	}
+}
+
+func TestGitValuesNotARepo(t *testing.T) {
+	if _, err := gitValues(t.TempDir()); err == nil {
+		t.Fatal("expected error outside a git repo, got nil")
+	}
+}
+
+func TestGitValuesRepoWithoutTag(t *testing.T) {
+	dir := t.TempDir()
+	gitTestRepo(t, dir, "")
+
+	data, err := gitValues(dir)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	// Date from the HEAD commit should be present.
+	if d, ok := data["date"].(string); !ok || d == "" {
+		t.Errorf("date = %v, want non-empty string", data["date"])
+	}
+	// No tag on HEAD — no version from git.
+	if v, ok := data["version"]; ok {
+		t.Errorf("version = %v, want absent without a tag", v)
+	}
+}
+
+func TestGitValuesRepoWithVPrefixTag(t *testing.T) {
+	dir := t.TempDir()
+	gitTestRepo(t, dir, "v1.2.3")
+
+	data, err := gitValues(dir)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if data["version"] != "1.2.3" {
+		t.Errorf("version = %v, want %q", data["version"], "1.2.3")
+	}
+	if d, ok := data["date"].(string); !ok || d == "" {
+		t.Errorf("date = %v, want non-empty string", data["date"])
+	}
+}
+
+func TestGitValuesRepoWithPlainTag(t *testing.T) {
+	dir := t.TempDir()
+	gitTestRepo(t, dir, "2.0.0-rc.1")
+
+	data, err := gitValues(dir)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if data["version"] != "2.0.0-rc.1" {
+		t.Errorf("version = %v, want %q", data["version"], "2.0.0-rc.1")
+	}
+}
+
+func TestResolveValuesDevDefault(t *testing.T) {
+	// Outside a git repo, with no JSON and no overrides.
+	data, err := resolveValues("", nil, t.TempDir())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if data["version"] != devVersion {
+		t.Errorf("version = %v, want %q", data["version"], devVersion)
+	}
+}
+
+func TestResolveValuesDateFallback(t *testing.T) {
+	// Outside a git repo, the date falls back to the current date.
+	data, err := resolveValues("", nil, t.TempDir())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	d, ok := data["date"].(string)
+	if !ok || d == "" {
+		t.Fatalf("date = %v, want non-empty string", data["date"])
+	}
+	if _, err := time.Parse("2006-01-02", d); err != nil {
+		t.Errorf("date = %q, want YYYY-MM-DD: %v", d, err)
+	}
+}
+
+func TestResolveValuesJSONFallback(t *testing.T) {
+	// Outside a git repo, the JSON version is used.
+	dir := t.TempDir()
+	jsonPath := writeTestFile(t, dir, "values.json", `{"version": "1.2.3"}`)
+
+	data, err := resolveValues(jsonPath, nil, t.TempDir())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if data["version"] != "1.2.3" {
+		t.Errorf("version = %v, want %q", data["version"], "1.2.3")
+	}
+}
+
+func TestResolveValuesGitWinsOverJSON(t *testing.T) {
+	repo := t.TempDir()
+	gitTestRepo(t, repo, "v1.2.3")
+	jsonPath := writeTestFile(t, t.TempDir(), "values.json", `{"version": "0.0.1"}`)
+
+	data, err := resolveValues(jsonPath, nil, repo)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if data["version"] != "1.2.3" {
+		t.Errorf("version = %v, want %q (git tag wins over JSON)", data["version"], "1.2.3")
+	}
+}
+
+func TestResolveValuesKVWinsOverGit(t *testing.T) {
+	repo := t.TempDir()
+	gitTestRepo(t, repo, "v1.2.3")
+
+	data, err := resolveValues("", []string{"version=9.9.9"}, repo)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if data["version"] != "9.9.9" {
+		t.Errorf("version = %v, want %q (kv override wins over git)", data["version"], "9.9.9")
 	}
 }
 

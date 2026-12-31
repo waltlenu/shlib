@@ -6,7 +6,7 @@
 #  shlib - BATS tests                                                  #
 #                                                                      #
 #  Usage: bats shlib.bats                                              #
-#  License: MIT                                           #
+#  License: MIT                                                        #
 #                                                                      #
 ########################################################################
 
@@ -151,10 +151,12 @@ setup() {
     [[ "$output" == *"SHLIB_LOADED"* ]]
 }
 
-@test "shlib::version format matches semver pattern" {
+@test "shlib::version format matches semver 2.0.0 pattern" {
     run shlib::version
-    # Match X.Y.Z pattern
-    [[ "$output" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+    # Semver 2.0.0: major.minor.patch, optional prerelease (-x.y),
+    # optional build metadata (+x.y). POSIX ERE (bash =~) has no
+    # non-capturing groups, so groups below are capturing.
+    [[ "$output" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]
 }
 
 @test "shlib::version outputs version string" {
@@ -810,6 +812,18 @@ setup() {
     run shlib::cmd_timeout 5 echo "hello"
     [ "$status" -eq 0 ]
     [ "$output" = "hello" ]
+}
+
+@test "shlib::cmd_timeout captured output returns before timeout" {
+    local start end
+    start=$(date +%s)
+    run shlib::cmd_timeout 5 echo "hello"
+    end=$(date +%s)
+    [ "$status" -eq 0 ]
+    [ "$output" = "hello" ]
+    # Without the watchdog fd redirect, the orphaned sleep holds the output
+    # pipe open and this takes the full 5s timeout
+    [ $((end - start)) -lt 3 ]
 }
 
 @test "shlib::cmd_timeout fails with invalid timeout" {
@@ -2845,7 +2859,7 @@ check_timestamp_prefix() {
 #  shlib - BATS tests                                                  #
 #                                                                      #
 #  Usage: bats shlib.bats                                              #
-#  License: MIT                                           #
+#  License: MIT                                                        #
 #                                                                      #
 #  References:                                                         #
 #  - https://github.com/waltlenu/shlib                                 #

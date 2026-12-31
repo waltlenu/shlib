@@ -1,12 +1,12 @@
-.\" {{ .project }} - {{ .description }}
-.TH SHLIB 7 "{{ .date }}" "{{ .project }} {{ .version }}" "Bash Library"
+.\" shlib - A library of reusable Bash shell functions
+.TH SHLIB 7 "{{ .date }}" "shlib {{ .version }}" "Bash Library"
 .SH NAME
-{{ .project }} \- {{ .description }}
+shlib \- A library of reusable Bash shell functions
 .SH SYNOPSIS
 .B source
 .I /path/to/shlib.bash
 .SH DESCRIPTION
-.B {{ .project }}
+.B shlib
 is a library of reusable Bash functions that can be sourced into shell scripts.
 It provides common utilities for arrays, strings, logging, ANSI colors,
 key\-value stores, and other frequently needed operations.
@@ -29,7 +29,7 @@ It includes double\-source protection via the
 .B SHLIB_LOADED
 variable to prevent loading multiple times.
 .SH REQUIREMENTS
-.B {{ .project }}
+.B shlib
 requires Bash version 3 or higher.
 The key\-value (KV) section requires Bash version 4 or higher
 for associative array support.
