@@ -29,7 +29,7 @@ readonly SHLIB_LOADED=1
 set -euo pipefail
 
 # Library version
-readonly SHLIB_VERSION="0.6.0"
+readonly SHLIB_VERSION="0.6.5"
 
 # Detect library directory
 # shellcheck disable=SC2034,SC2155

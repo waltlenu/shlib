@@ -12,20 +12,9 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-# Shell scripts
-[*.sh]
-indent_style = space
-indent_size = 4
+# Shell scripts and Bats tests
+[*.{sh,bash,bats}]
 shell_variant = bash
-
-# Bats test files
-[*.bats]
-indent_style = space
-indent_size = 4
-
-# Makefiles require tabs
-[Makefile]
-indent_style = tab
 
 # Markdown
 [*.md]
@@ -36,17 +25,6 @@ trim_trailing_whitespace = false
 [*.[1-9]]
 indent_size = 2
 
-# Docker
-[Dockerfile]
-indent_style = space
-indent_size = 4
-
-# Go files
+# Go files (standard Go style uses tabs)
 [*.go]
 indent_style = tab
-indent_size = 4
-
-# Git config files
-[.git*]
-indent_style = space
-indent_size = 4

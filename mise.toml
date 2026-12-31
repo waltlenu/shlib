@@ -6,3 +6,61 @@ bats = "latest"
 
 [settings]
 legacy_version_file = false
+
+[tasks.build]
+description = "Compile the Go renderer and assemble output files from src/ fragments"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+go build -o hack/render hack/render.go
+go test ./hack/
+
+for f in shlib.bash shlib.bats shlib.example.bash shlib.7; do
+  ./hack/render -f params.json -t "tmpl/$f.gotmpl" -o "$f"
+done
+"""
+
+[tasks.lint]
+description = "Run shellcheck static analysis"
+depends = ["build"]
+run = "shellcheck -s bash shlib.bash shlib.bats shlib.example.bash"
+
+[tasks.format]
+description = "Check code formatting with shfmt"
+depends = ["build"]
+run = "shfmt -i 4 -ci -bn -d shlib.bash shlib.bats shlib.example.bash"
+
+[tasks.fmt]
+description = "Auto-fix code formatting with shfmt"
+depends = ["build"]
+run = "shfmt -i 4 -ci -bn -w shlib.bash shlib.bats shlib.example.bash"
+
+[tasks.test]
+description = "Run Bats unit tests"
+depends = ["build"]
+run = "bats shlib.bats"
+
+[tasks.all]
+description = "Run all checks (build + lint + format + test)"
+depends = ["build", "lint", "format", "test"]
+run = "echo 'All checks passed'"
+
+[tasks.example]
+description = "Run the example script"
+depends = ["build"]
+run = "bash shlib.example.bash"
+
+[tasks.man]
+description = "View the man page"
+depends = ["build"]
+run = "man ./shlib.7"
+
+[tasks.version]
+description = "Show shlib version"
+depends = ["build"]
+run = "bash -c 'source shlib.bash && shlib::version'"
+
+[tasks.clean]
+description = "Remove generated files"
+run = "rm -f shlib.bash shlib.bats shlib.example.bash shlib.7 hack/render"

@@ -21,4 +21,4 @@ jobs:
               run: mise install
 
             - name: Run build and checks
-              run: make all
+              run: mise run all

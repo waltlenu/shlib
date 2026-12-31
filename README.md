@@ -15,7 +15,7 @@ A library of reusable [Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) sh
 - Strict mode (`set -euo pipefail`) enabled
 - Fully tested with [bats](https://github.com/bats-core/bats-core)
 - Statically analysed with [ShellCheck](https://github.com/koalaman/shellcheck)
-- Yes, I let [Claude Code](CLAUDE.md) assist me but I watch it with suspicion 👹
+- Yes, I let AI assistants help me but I watch their work with suspicion 👹
 
 [^1]: Whenever possible
 [^2]: There is a section called KV (Key Value) that implements associative arrays functions. It requires BASH v4.x+.
@@ -51,7 +51,7 @@ But if you prefer the very [latest](https://raw.githubusercontent.com/waltlenu/s
 
 ### Examples
 
-Try running the [examples/usage.sh](examples/usage.sh) script. The `shlib::ansi_` functions print pretty colors 😀
+Try running the [shlib.example.bash](shlib.example.bash) script. The `shlib::ansi_` functions print pretty colors 😀
 
 ### Documentation
 
@@ -63,45 +63,7 @@ man ./shlib.7
 
 ## Contributing
 
-### Project Structure
-
-```text
-shlib/
-├── shlib.bash          # THE library
-├── shlib.7             # Man page
-├── shlib.bats          # Bats tests
-├── shlib.example.bash  # Usage example
-|
-├── hack/               # Building scripts
-├── src/                # Codebase fragments
-└── tmpl/               # Template files
-```
-
-### Adding New Functions
-
-Insert/Append functions to `shlib.bash` by adding files to `src/` and making sure you add the `shlib::` namespace prefix:
-
-```bash
-shlib::my_function() {
-    # implementation
-}
-```
-
-### Linting, formatting, testing
-
-This project uses:
-- [ShellCheck](https://github.com/koalaman/shellcheck) for static analysis
-- [shfmt](https://github.com/patrickvane/shfmt) for formatting
-- [Bats](https://github.com/bats-core/bats-core) for testing
-
-```bash
-make all
-
-# or:
-shellcheck -s bash shlib.bash
-shfmt -i 4 -ci -bn shlib.bash
-bats tests/
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md) for architecture, development setup, and conventions.
 
 ### TODO
 

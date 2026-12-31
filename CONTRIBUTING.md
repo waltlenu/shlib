@@ -1,10 +1,11 @@
-# CLAUDE.md
+# Contributing to shlib
 
-A Bash shell library providing reusable functions, assembled from modular source fragments.
+Thanks for contributing! This document covers the architecture and conventions
+for adding functions to the library.
 
 ## Architecture
 
-Source fragments in `src/` are assembled into output files via Go templates and the `hack/render.go` CLI tool. **Never edit the generated output files directly** — edit the source fragments in `src/`, then run `make build`.
+Source fragments in `src/` are assembled into output files via Go templates and the `hack/render.go` CLI tool. **Never edit the generated output files directly** — edit the source fragments in `src/`, then run `mise run build`.
 
 Generated output files (committed to git so users can source without needing Go):
 
@@ -29,14 +30,17 @@ src/
 │   ├── push.bash
 │   ├── push.bats
 │   └── push.sh
-├── logging/
+├── cmd/
+├── kv/
+├── msg/
 ├── strings/
-└── ...
+├── time/
+├── ui/
 tmpl/                                   <- Go template files
 hack/render.go                          <- Template renderer CLI (stdlib only)
 ```
 
-Sections are auto-discovered by globbing `src/*/*.EXT` — adding a new directory with the right file extensions is enough.  `_core/` sorts first due to the underscore prefix; all other sections sort alphabetically.
+Sections are auto-discovered by globbing `src/*/*.EXT` — adding a new directory with the right file extensions is enough. `_core/` sorts first due to the underscore prefix; all other sections sort alphabetically.
 
 ## Adding a New Function
 
@@ -45,90 +49,57 @@ Sections are auto-discovered by globbing `src/*/*.EXT` — adding a new director
    - `src/<section>/<function>.bats` — Tests
    - `src/<section>/<function>.sh` — Example usage
    - No `.man` file needed — the man page is auto-generated from the `@description`/`@arg`/`@exitcode`/`@example` comment block in the `.bash` file
-2. Run `make build` to regenerate all output files
-3. Run `make all` to verify (lint + format + test)
+2. Run `mise run build` to regenerate all output files
+3. Run `mise run all` to verify (lint + format + test)
 
 To add a new section, create a new directory under `src/` — no template changes needed.
 
-## Conventions
+## Development Setup
 
-### Function Naming
-
-All functions must use the `shlib::` namespace prefix:
+This project uses [mise](https://mise.jdx.dev/) for tool version management and task running:
 
 ```bash
-shlib::my_function() {
-    # implementation
-}
-```
-
-### Code Style
-
-- Use `#!/usr/bin/env bash` shebang
-- Strict mode is enabled: `set -euo pipefail`
-- Use pure bash whenever possible
-- Must support bash version 3
-- Quote all variables: `"${var}"`
-- Use `[[` for conditionals, not `[`
-- Use lowercase with underscores for local variables
-- Use UPPERCASE for readonly/exported variables
-
-### Comment Format
-
-Use consistent comment blocks above all functions:
-
-```bash
-# @description Brief one-line summary
-# @arg $1 string Parameter description
-# @arg $2 int Another parameter
-# @stdout Description of output
-# @exitcode 0 Success
-# @exitcode 1 Error condition
-# @example
-#   my_function "example" 42
+mise install    # Install all tools (go, shellcheck, shfmt, bats)
 ```
 
 ## Commands
 
-Build (assemble output files from src/ fragments):
-```bash
-make build
-```
+All build tasks are defined in `mise.toml` — list them with `mise tasks`:
 
-Run all checks (build + lint + format + test):
 ```bash
-make all
-```
+# Build (compile Go renderer + assemble output files from src/ fragments)
+mise run build
 
-Format codebase:
-```bash
-shfmt -w -i 4 -ci -bn shlib.bash
-```
+# Run all checks (build + lint + format + test)
+mise run all
 
-Lint the library:
-```bash
-shellcheck -s bash shlib.bash
-```
+# Lint the library
+mise run lint
 
-Run tests:
-```bash
-bats shlib.bats
-```
+# Check / auto-fix formatting
+mise run format
+mise run fmt
 
-View man page:
-```bash
-man ./shlib.7
-```
+# Run tests
+mise run test
 
-Run Go render tool tests:
-```bash
-go test ./hack/ -v
+# Run the example script
+mise run example
+
+# View man page
+mise run man
+
+# Show shlib version
+mise run version
+
+# Remove generated files
+mise run clean
 ```
 
 ## Rules
 
 - **Always edit `src/` fragments, never the generated output files**
-- **Always run `make build` after changing source fragments**
+- **Always run `mise run build` after changing source fragments**
 - When adding or modifying a function, update all three file types (.bash, .bats, .sh)
 - The man page is auto-generated from the structured comment block in the `.bash` file — keep comments accurate
 - Always format code with shfmt
