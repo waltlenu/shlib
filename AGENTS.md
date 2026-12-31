@@ -20,18 +20,18 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for architecture and contributor document
 
 ## Golden rules
 
-- **Never edit generated output files** (`shlib.bash`, `shlib.example.bash`, `shlib.7`, `index.html`, `tests/`).
+- **Never edit generated output files** (`shlib.bash`, `shlib.7`, `index.html`, `tests/`).
   Edit fragments in `src/`, then run `mise run build`.
 - **Always verify with `mise run all`** (build + lint + format + test) when done.
 - All functions use the `shlib::` namespace prefix; global variables use `SHLIB_`.
-- When adding or modifying a function, update all three fragment types: `.bash` (implementation), `.bats` (tests), `.sh` (example).
+- When adding or modifying a function, update both fragment types: `.bash` (implementation), `.bats` (tests).
 - **Keep hand-written man page fragments in sync** (`src/footer.man`, `src/dependencies.man`) when functions or variables are added, removed, or renamed; see "Man page fragments" below.
 - **Keep `README.md` in sync for the same changes** — it is hand-written and must not reference functions, prefixes, or counts that no longer exist (e.g. the Functions table and usage examples).
 
 ## Code style
 
 - Use `#!/usr/bin/env bash` shebang; strict mode is enabled: `set -euo pipefail`
-- Use pure bash whenever possible; must support bash version 3
+- Use pure bash whenever possible; must support bash version 4.4
 - Quote all variables: `"${var}"`
 - Use `[[` for conditionals, not `[`
 - Use lowercase with underscores for local variables

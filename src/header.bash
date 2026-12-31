@@ -17,9 +17,9 @@
 # Prevent double-sourcing
 [[ -n "${SHLIB_LOADED:-}" ]] && return 0
 
-# Require bash version 3 or higher
-if [[ "${BASH_VERSINFO[0]}" -lt 3 ]]; then
-    echo "shlib: requires bash version 3 or higher (found ${BASH_VERSION})" >&2
+# Require bash version 4.4 or higher (namerefs need 4.3+, mapfile -d '' 4.4)
+if [[ "${BASH_VERSINFO[0]}" -lt 4 || ( "${BASH_VERSINFO[0]}" -eq 4 && "${BASH_VERSINFO[1]}" -lt 4 ) ]]; then
+    echo "shlib: requires bash version 4.4 or higher (found ${BASH_VERSION})" >&2
     return 1
 fi
 
