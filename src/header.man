@@ -14,7 +14,10 @@ key\-value stores, and other frequently needed operations.
 The library is distributed as a single file
 .RB ( shlib.bash )
 for easy download and sourcing.
-It is pure Bash with no external binary dependencies wherever possible.
+Most functions are pure Bash; a small number rely on standard POSIX
+utilities, listed in the
+.B DEPENDENCIES
+section below.
 .PP
 All functions are namespaced with the
 .B shlib::

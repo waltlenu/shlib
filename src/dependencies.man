@@ -1,0 +1,61 @@
+.SH DEPENDENCIES
+Most shlib functions are pure Bash. A small number rely on the following
+external commands. All are standard POSIX userland utilities available by
+default on Linux and macOS \- no third\-party tools are required.
+.TP
+.B date
+Timestamps in all
+.B msg_*
+functions and in
+.BR time_now ,
+.BR time_nowiso ,
+.BR time_today ,
+.BR time_elapsed ,
+.BR time_fromunix ,
+and
+.BR cmd_locked .
+.TP
+.B sed
+Timezone offset formatting in all
+.B msg_*
+functions and in
+.BR time_nowiso .
+.TP
+.B tr
+Case conversion in
+.BR str_toupper
+and
+.BR str_tolower .
+.TP
+.B sort
+Sorting in
+.BR arr_sort ,
+.BR list_functions ,
+and
+.BR list_variables .
+.TP
+.B sleep
+Delays in
+.BR cmd_retry ,
+.BR cmd_timeout ,
+.BR cmd_locked ,
+and
+.BR ui_spinner .
+.TP
+.B mkdir, rm, cat
+Lock directory handling in
+.BR cmd_locked .
+.TP
+.B dirname
+.RB ( SHLIB_DIR )
+resolution when the library is sourced.
+.PP
+The
+.B cmd_retry ,
+.B cmd_timeout ,
+.B cmd_locked ,
+.B ui_spinner ,
+and
+.B kv_map
+functions execute commands supplied by the caller; those are not
+dependencies of the library itself.

@@ -1,6 +1,6 @@
 .SH EXAMPLES
 .PP
-Source the library, and check if a command exists, then print an ANSI color matrix:
+Source the library, check if a command exists, then print an ANSI color matrix:
 .RS
 .nf
 
@@ -8,15 +8,15 @@ Source the library, and check if a command exists, then print an ANSI color matr
 
 source ./shlib.bash
 
-shlib::header "Check if command exists:   "
+shlib::ui_header "Check if command exists"
 if shlib::cmd_exists git; then
-    shlib::status_okn "git is installed"
+    shlib::msg_statusok "git is installed"
 else
-    shlib::status_failn "git is NOT installed"
+    shlib::msg_statusfail "git is NOT installed"
 fi
 echo
 
-shlib::ansi_color_matrix
+shlib::ui_ansicolormatrix
 
 .fi
 .RE
@@ -33,6 +33,21 @@ Set to 1 after the library is sourced.
 Prevents double\-sourcing on subsequent
 .B source
 calls.
+.TP
+.B SHLIB_ANSI_COLORNAMES
+Array of 16 color names (8 normal + 8 bright).
+.TP
+.B SHLIB_ANSI_FGCODES
+Array of 16 foreground color codes (30\-37 normal, 90\-97 bright).
+.TP
+.B SHLIB_ANSI_BGCODES
+Array of 16 background color codes (40\-47 normal, 100\-107 bright).
+.TP
+.B SHLIB_ANSI_STYLECODES
+Array of 9 text style codes.
+.TP
+.B SHLIB_ANSI_STYLENAMES
+Array of 9 text style names.
 .SH SEE ALSO
 .BR bash (1),
 .BR shellcheck (1),

@@ -72,7 +72,7 @@ All build tasks are defined in `mise.toml` — list them with `mise tasks`:
 # Build (compile Go renderer + assemble output files from src/ fragments)
 mise run build
 
-# Run all checks (build + lint + format + test)
+# Run all checks (build + lint + format + test + docs)
 mise run all
 
 # Lint the library
@@ -84,6 +84,9 @@ mise run fmt
 
 # Run tests (per-module, in parallel)
 mise run test
+
+# Render the HTML documentation site (index.html)
+mise run docs
 
 # Run the example script
 mise run example

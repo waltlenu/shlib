@@ -17,8 +17,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 source "${SCRIPT_DIR}/shlib.bash"
 
-shlib::ui_banner "shlib" "" "gay"
-
 shlib::ui_header "shlib Examples"
 echo
 

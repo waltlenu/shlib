@@ -1,6 +1,8 @@
 # shlib
 
 [![CI](https://github.com/waltlenu/shlib/actions/workflows/ci.yml/badge.svg)](https://github.com/waltlenu/shlib/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/waltlenu/shlib.svg)](LICENSE)
+[![Bash](https://img.shields.io/badge/bash-3%20%7C%204-4EAA25?logo=gnubash)](https://www.gnu.org/software/bash/)
 
 A library of reusable [Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) shell functions.
 
@@ -20,6 +22,23 @@ A library of reusable [Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) sh
 [^1]: Whenever possible
 [^2]: There is a section called KV (Key Value) that implements associative arrays functions. It requires BASH v4.x+.
 [^3]: Because that's what MacOS ships with (the last version released under GPL2)
+
+## Functions
+
+93 functions, organized by prefix:
+
+| Prefix | Count | Description |
+|---|---|---|
+| `shlib::arr_` | 11 | Array operations |
+| `shlib::cmd_` | 4 | Command helpers (exists, retry, timeout, locking) |
+| `shlib::kv_` | 16 | Key-value maps (requires Bash 4+[^2]) |
+| `shlib::msg_` | 24 | Message and status output |
+| `shlib::str_` | 14 | String utilities |
+| `shlib::time_` | 10 | Time and durations |
+| `shlib::ui_` | 11 | Terminal UI: ANSI colors, headers, spinner |
+| `shlib::version`, `shlib::list_*` | 3 | Version and introspection |
+
+Full reference in the [man page](https://github.com/waltlenu/shlib/blob/dist/shlib.7).
 
 ## Usage
 
@@ -41,14 +60,14 @@ curl -fsSL --remote-name \
 source shlib.bash
 
 # Use library functions
-shlib::einfon "Hello 🌍"
+shlib::msg_einfon "Hello 🌍"
 ```
 
 But if you prefer the very [latest](https://raw.githubusercontent.com/waltlenu/shlib/dist/shlib.bash), or just copy a function, go ahead.
 
 ### Examples
 
-Try running the `shlib.example.bash` script — generated locally by `mise run build` (`mise run example`). The `shlib::ansi_` functions print pretty colors 😀
+Try running the `shlib.example.bash` script — generated locally by `mise run build` (`mise run example`). The `shlib::ui_ansi_` functions print pretty colors 😀
 
 ### Documentation
 

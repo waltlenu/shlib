@@ -1,4 +1,5 @@
 {{ include "src/header.man" -}}
+{{ include "src/dependencies.man" -}}
 {{ range dirs "src/*/*.bash" }}
 .SH {{ basename . | upper }}
 {{ range glob (printf "%s/*.bash" .) -}}
