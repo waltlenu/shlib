@@ -3,41 +3,44 @@ name: Release
 on:
     push:
         tags:
-            - "v*"
+            # Bare semver 2.0.0 tags, no "v" prefix (e.g. 0.6.5, 0.6.5-rc.1).
+            # hack/release.sh re-validates the full semver pattern.
+            - "[0-9]+.[0-9]+.[0-9]+*"
 
 permissions:
     contents: write
 
 jobs:
     release:
-        name: Create Release
+        name: Build and create release
         runs-on: ubuntu-latest
         steps:
-            - name: Checkout code
-              uses: actions/checkout@v4
+            - name: Checkout
+              uses: actions/checkout@v5
               with:
                   fetch-depth: 0
 
-            - name: Get release info
-              id: release_info
+            - name: Install mise
+              uses: jdx/mise-action@v2
+
+            - name: Install tool dependencies
+              run: mise install
+
+            # The release script packs deb/rpm/apk/archlinux packages.
+            # Install the same pinned nFPM version used for local releases
+            # from the prebuilt binary (a go install would land in a
+            # mise-managed GOBIN that is not on PATH).
+            - name: Install nFPM
               run: |
-                  TAG_NAME="${GITHUB_REF#refs/tags/}"
-                  echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
+                  curl -fsSL -o /tmp/nfpm.tar.gz \
+                      https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz
+                  tar -xzf /tmp/nfpm.tar.gz -C /tmp nfpm
+                  sudo install -m 755 /tmp/nfpm /usr/local/bin/nfpm
 
-                  # Determine if pre-release
-                  if [[ "$TAG_NAME" == *"-"* ]]; then
-                    echo "prerelease=true" >> $GITHUB_OUTPUT
-                  else
-                    echo "prerelease=false" >> $GITHUB_OUTPUT
-                  fi
-
-            - name: Create Release
-              uses: softprops/action-gh-release@v2
-              with:
-                  tag_name: ${{ steps.release_info.outputs.tag_name }}
-                  name: ${{ steps.release_info.outputs.tag_name }}
-                  draft: false
-                  prerelease: ${{ steps.release_info.outputs.prerelease }}
-                  generate_release_notes: true
+            # Builds, tests, packages (tarball + nFPM) and creates the
+            # GitHub release with assets. The tag already exists here;
+            # the script skips tag creation and verifies it on push.
+            - name: Create release
               env:
-                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: hack/release.sh "${GITHUB_REF#refs/tags/}"

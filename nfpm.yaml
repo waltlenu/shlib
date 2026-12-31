@@ -1,0 +1,20 @@
+# nFPM package definition for shlib releases, used by hack/release.sh.
+# VERSION and ARCH are injected through the environment by the script.
+# Install layout: library in /usr/share/shlib/, man page in /usr/share/man/man7/.
+name: shlib
+arch: ${ARCH}
+version: ${VERSION}
+release: "1"
+section: libs
+priority: optional
+maintainer: "Walter Lenuzza <waltlenu@users.noreply.github.com>"
+description: Bash function library
+homepage: https://github.com/waltlenu/shlib
+license: MIT
+contents:
+  - src: shlib.bash
+    dst: /usr/share/shlib/shlib.bash
+  - src: shlib.7
+    dst: /usr/share/man/man7/shlib.7
+  - src: LICENSE
+    dst: /usr/share/doc/shlib/LICENSE
