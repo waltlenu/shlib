@@ -1,0 +1,50 @@
+name: Dist
+
+on:
+    push:
+        branches: [main]
+
+permissions:
+    contents: write
+
+jobs:
+    dist:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v5
+
+            - name: Install mise
+              uses: jdx/mise-action@v2
+
+            - name: Install tool dependencies
+              run: mise install
+
+            # Full check suite: only publish if build, lint, format,
+            # tests, and docs rendering all pass.
+            - name: Run build and checks
+              run: mise run all
+
+            # Publish build output to the orphan dist branch as a fresh
+            # root commit (no shared history with main), force-pushed.
+            # Creates the branch on first run. .nojekyll keeps GitHub
+            # Pages from running Jekyll on the docs site.
+            - name: Publish dist branch
+              env:
+                GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  set -euo pipefail
+                  rm -rf /tmp/dist && mkdir /tmp/dist
+                  cd /tmp/dist
+                  git init -q
+                  cp "$GITHUB_WORKSPACE/shlib.bash" \
+                     "$GITHUB_WORKSPACE/shlib.7" \
+                     "$GITHUB_WORKSPACE/index.html" .
+                  touch .nojekyll
+                  git add .
+                  git -c user.name="github-actions[bot]" \
+                      -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                      commit -q -m "dist: build of ${GITHUB_SHA}"
+                  git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+                      HEAD:refs/heads/dist

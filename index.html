@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>shlib 0.0.0-dev — Bash function library</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 0; color: #24292f; background: #fff; }
+    .wrap { max-width: 60rem; margin: 0 auto; padding: 2rem 1rem; }
+    header h1 { margin-bottom: 0.2rem; }
+    header p { margin: 0.2rem 0; }
+    nav a { margin-right: 1rem; }
+    section { margin-top: 2.5rem; }
+    article { border-top: 1px solid #d0d7de; padding: 1rem 0; }
+    article h3 { margin: 0 0 0.3rem; }
+    code, pre { font-family: ui-monospace, monospace; font-size: 0.9em; }
+    pre { background: #f6f8fa; padding: 0.8rem; overflow-x: auto; border-radius: 6px; }
+    table { border-collapse: collapse; }
+    td, th { border: 1px solid #d0d7de; padding: 0.3rem 0.6rem; text-align: left; vertical-align: top; }
+    .meta { color: #57606a; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>shlib</h1>
+    <p>A library of reusable Bash shell functions</p>
+    <p class="meta">Version 0.0.0-dev &middot; 2026-12-31 &middot; MIT License &middot;
+      <a href="https://github.com/waltlenu/shlib">GitHub</a></p>
+  </header>
+
+  <nav>
+    <a href="#_core">_core</a>
+    <a href="#arrays">Arrays</a>
+    <a href="#cmd">Cmd</a>
+    <a href="#kv">Kv</a>
+    <a href="#msg">Msg</a>
+    <a href="#strings">Strings</a>
+    <a href="#time">Time</a>
+    <a href="#ui">Ui</a>
+    
+  </nav>
+
+  
+  
+  <section id="_core">
+    <h2>_core</h2>
+    
+    
+    <article id="shlib::list_functions">
+      <h3><code>shlib::list_functions</code></h3>
+      <p>List all shlib functions</p>
+      
+      <p><strong>Stdout:</strong> One function name per line, sorted alphabetically</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+    </article>
+    
+    
+    
+    <article id="shlib::list_variables">
+      <h3><code>shlib::list_variables</code></h3>
+      <p>List all shlib global variables</p>
+      
+      <p><strong>Stdout:</strong> One variable name per line, sorted alphabetically</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+    </article>
+    
+    
+    
+    <article id="shlib::version">
+      <h3><code>shlib::version</code></h3>
+      <p>Print the library version</p>
+      
+      <p><strong>Stdout:</strong> The version string</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+    </article>
+    
+    
+  </section>
+  
+  
+  <section id="arrays">
+    <h2>Arrays</h2>
+    
+    
+    <article id="shlib::arr_append">
+      <h3><code>shlib::arr_append</code></h3>
+      <p>Append one or more elements to an array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the array variable (without $)</td></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>Elements to append</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>my_array=(a b)
+shlib::arr_append my_array c d
+# my_array is now (a b c d)
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::arr_delete">
+      <h3><code>shlib::arr_delete</code></h3>
+      <p>Delete an element from an array by index</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>The index to delete</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>my_array=(a b c d)
+shlib::arr_delete my_array 1
+# my_array is now (a c d)
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::arr_insert">
+      <h3><code>shlib::arr_insert</code></h3>
+      <p>Insert an element at a specific index in an array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>The index at which to insert</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>The element to insert</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>my_array=(a b c d)
+shlib::arr_insert my_array 2 &#34;X&#34;
+# my_array is now (a b X c d)
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::arr_len">
+      <h3><code>shlib::arr_len</code></h3>
+      <p>Get the number of elements in an array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the array variable (without $)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The number of elements in the array</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>my_array=(a b c d e)
+shlib::arr_len my_array  # outputs 5
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::arr_merge">
+      <h3><code>shlib::arr_merge</code></h3>
+      <p>Merge multiple arrays into a destination array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the destination array variable (without $)</td></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>Names of source arrays to merge (without $)</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>arr1=(a b)
+arr2=(c d)
+arr3=(e f)
+shlib::arr_merge result arr1 arr2 arr3
+# result is now (a b c d e f)
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::arr_pop">
+      <h3><code>shlib::arr_pop</code></h3>
+      <p>Remove the last element from an array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the array variable (without $)</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>my_array=(a b c d)
+shlib::arr_pop my_array
+# my_array is now (a b c)
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::arr_print">
+      <h3><code>shlib::arr_print</code></h3>
+      <p>Print array elements on one line with a separator</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The separator (default: &#34; &#34;)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Array elements joined by separator</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>my_array=(a b c)
+shlib::arr_print my_array      # outputs &#34;a b c&#34;
+shlib::arr_print my_array &#34;,&#34;  # outputs &#34;a,b,c&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::arr_printn">
+      <h3><code>shlib::arr_printn</code></h3>
+      <p>Print array elements one per line</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the array variable (without $)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Each array element on its own line</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>my_array=(a b c)
+shlib::arr_printn my_array
+# outputs:
+# a
+# b
+# c
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::arr_reverse">
+      <h3><code>shlib::arr_reverse</code></h3>
+      <p>Reverse an array in place</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the array variable (without $)</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>my_array=(a b c d)
+shlib::arr_reverse my_array
+# my_array is now (d c b a)
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::arr_sort">
+      <h3><code>shlib::arr_sort</code></h3>
+      <p>Sort an array in place (lexicographic order)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the array variable (without $)</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>my_array=(cherry apple banana)
+shlib::arr_sort my_array
+# my_array is now (apple banana cherry)
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::arr_uniq">
+      <h3><code>shlib::arr_uniq</code></h3>
+      <p>Remove duplicate elements from an array (keeps first occurrence)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the array variable (without $)</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>my_array=(a b a c b d)
+shlib::arr_uniq my_array
+# my_array is now (a b c d)
+</code></pre>
+      
+    </article>
+    
+    
+  </section>
+  
+  
+  <section id="cmd">
+    <h2>Cmd</h2>
+    
+    
+    <article id="shlib::cmd_exists">
+      <h3><code>shlib::cmd_exists</code></h3>
+      <p>Check if a command exists in PATH</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The command name to check</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Command exists), 1 (Command not found)
+      </p>
+      
+      
+      <pre><code>shlib::cmd_exists git
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::cmd_locked">
+      <h3><code>shlib::cmd_locked</code></h3>
+      <p>Run a command protected by file-based locking</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>Path to the lock file (a .lock directory will be created)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>Timeout in seconds to acquire lock (0=non-blocking, -1=wait forever)</td></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The command and its arguments</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Command output (if any)</p>
+      <p><strong>Stderr:</strong> Command errors (if any)</p>
+      
+      <p><strong>Exit codes:</strong>
+        0 (Command completed successfully), 1 (Failed to acquire lock within timeout, or invalid arguments), * (Command&#39;s exit code if lock was acquired)
+      </p>
+      
+      
+      <pre><code>shlib::cmd_locked /tmp/myapp 5 ./deploy.sh      # wait up to 5s for lock
+shlib::cmd_locked /tmp/myapp 0 ./critical.sh    # fail immediately if locked
+shlib::cmd_locked /tmp/myapp -1 ./process.sh    # wait forever for lock
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::cmd_retry">
+      <h3><code>shlib::cmd_retry</code></h3>
+      <p>Retry a command multiple times with optional delay</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>int</td><td>Maximum number of attempts</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>Delay in seconds between attempts (0 for no delay)</td></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The command and its arguments</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Command output from the successful attempt (if any)</p>
+      <p><strong>Stderr:</strong> Command errors (if any)</p>
+      
+      <p><strong>Exit codes:</strong>
+        0 (Command succeeded within max attempts), 1 (All attempts failed)
+      </p>
+      
+      
+      <pre><code>shlib::cmd_retry 3 1 curl -f http://example.com   # retry 3 times, 1s delay
+shlib::cmd_retry 5 0 test -f /path/to/file        # retry 5 times, no delay
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::cmd_timeout">
+      <h3><code>shlib::cmd_timeout</code></h3>
+      <p>Run a command with a timeout</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>int</td><td>Timeout in seconds</td></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The command and its arguments</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Command output (if any)</p>
+      <p><strong>Stderr:</strong> Command errors (if any)</p>
+      
+      <p><strong>Exit codes:</strong>
+        0 (Command completed successfully within timeout), 124 (Command timed out), * (Command&#39;s exit code if it completed before timeout)
+      </p>
+      
+      
+      <pre><code>shlib::cmd_timeout 5 sleep 2    # succeeds
+shlib::cmd_timeout 1 sleep 10   # times out with exit code 124
+</code></pre>
+      
+    </article>
+    
+    
+  </section>
+  
+  
+  <section id="kv">
+    <h2>Kv</h2>
+    
+    
+    <article id="shlib::kv_clear">
+      <h3><code>shlib::kv_clear</code></h3>
+      <p>Remove all entries from an associative array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A config
+config[host]=&#34;localhost&#34;
+config[port]=&#34;8080&#34;
+shlib::kv_clear config
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_copy">
+      <h3><code>shlib::kv_copy</code></h3>
+      <p>Copy an associative array to another</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the destination associative array (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The name of the source associative array (without $)</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A original
+original[host]=&#34;localhost&#34;
+declare -A copy
+shlib::kv_copy copy original
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_delete">
+      <h3><code>shlib::kv_delete</code></h3>
+      <p>Delete a key from an associative array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The key to delete</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A config
+config[host]=&#34;localhost&#34;
+shlib::kv_delete config &#34;host&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_exists">
+      <h3><code>shlib::kv_exists</code></h3>
+      <p>Check if a key exists in an associative array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The key to check</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Key exists), 1 (Key does not exist)
+      </p>
+      
+      
+      <pre><code>declare -A config
+config[host]=&#34;localhost&#34;
+shlib::kv_exists config &#34;host&#34; &amp;&amp; echo &#34;exists&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_find">
+      <h3><code>shlib::kv_find</code></h3>
+      <p>Find all keys with a specific value</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the destination array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>The value to search for</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A roles
+roles[alice]=&#34;admin&#34;
+roles[bob]=&#34;user&#34;
+roles[carol]=&#34;admin&#34;
+shlib::kv_find admins roles &#34;admin&#34;
+# admins is now: alice carol
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_get">
+      <h3><code>shlib::kv_get</code></h3>
+      <p>Get a value by key from an associative array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The key to look up</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The value associated with the key</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Key exists), 1 (Key not found)
+      </p>
+      
+      
+      <pre><code>declare -A config
+config[host]=&#34;localhost&#34;
+shlib::kv_get config &#34;host&#34;  # outputs: localhost
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_getdefault">
+      <h3><code>shlib::kv_getdefault</code></h3>
+      <p>Get a value by key with a fallback default</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The key to look up</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>The default value if key not found</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The value associated with the key, or default if not found</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A config
+shlib::kv_getdefault config &#34;port&#34; &#34;8080&#34;  # outputs: 8080
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_hasvalue">
+      <h3><code>shlib::kv_hasvalue</code></h3>
+      <p>Check if a value exists in an associative array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The value to search for</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Value exists), 1 (Value does not exist)
+      </p>
+      
+      
+      <pre><code>declare -A config
+config[host]=&#34;localhost&#34;
+shlib::kv_hasvalue config &#34;localhost&#34; &amp;&amp; echo &#34;found&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_keys">
+      <h3><code>shlib::kv_keys</code></h3>
+      <p>Get all keys from an associative array into a regular array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the destination array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A config
+config[host]=&#34;localhost&#34;
+config[port]=&#34;8080&#34;
+shlib::kv_keys keys config
+# keys is now an array of: host port (order may vary)
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_len">
+      <h3><code>shlib::kv_len</code></h3>
+      <p>Get the count of entries in an associative array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The number of key-value pairs</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A config
+config[host]=&#34;localhost&#34;
+config[port]=&#34;8080&#34;
+shlib::kv_len config  # outputs: 2
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_map">
+      <h3><code>shlib::kv_map</code></h3>
+      <p>Apply a transformation command to all values</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The command to apply (receives value via stdin, outputs to stdout)</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A data
+data[name]=&#34;hello&#34;
+data[greeting]=&#34;world&#34;
+shlib::kv_map data &#39;tr a-z A-Z&#39;
+# data is now: name=HELLO greeting=WORLD
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_merge">
+      <h3><code>shlib::kv_merge</code></h3>
+      <p>Merge multiple associative arrays (later arrays override earlier)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the destination associative array (without $)</td></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>Names of source associative arrays to merge (without $)</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A defaults
+defaults[host]=&#34;localhost&#34;
+defaults[port]=&#34;80&#34;
+declare -A overrides
+overrides[port]=&#34;8080&#34;
+declare -A result
+shlib::kv_merge result defaults overrides
+# result is now: host=localhost port=8080
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_print">
+      <h3><code>shlib::kv_print</code></h3>
+      <p>Print key-value pairs on one line with separators</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>Key-value separator (default: &#34;=&#34;)</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>Pair separator (default: &#34; &#34;)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Key-value pairs joined by separators</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A config
+config[host]=&#34;localhost&#34;
+config[port]=&#34;8080&#34;
+shlib::kv_print config           # outputs: host=localhost port=8080
+shlib::kv_print config &#34;:&#34; &#34;, &#34;  # outputs: host:localhost, port:8080
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_printn">
+      <h3><code>shlib::kv_printn</code></h3>
+      <p>Print key-value pairs one per line</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>Key-value separator (default: &#34;=&#34;)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Each key-value pair on its own line</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A config
+config[host]=&#34;localhost&#34;
+config[port]=&#34;8080&#34;
+shlib::kv_printn config
+# outputs:
+# host=localhost
+# port=8080
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_set">
+      <h3><code>shlib::kv_set</code></h3>
+      <p>Set a key-value pair in an associative array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The key to set</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>The value to set</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A config
+shlib::kv_set config &#34;host&#34; &#34;localhost&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::kv_values">
+      <h3><code>shlib::kv_values</code></h3>
+      <p>Get all values from an associative array into a regular array</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the destination array variable (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The name of the associative array variable (without $)</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>declare -A config
+config[host]=&#34;localhost&#34;
+config[port]=&#34;8080&#34;
+shlib::kv_values values config
+# values is now an array of: localhost 8080 (order may vary)
+</code></pre>
+      
+    </article>
+    
+    
+  </section>
+  
+  
+  <section id="msg">
+    <h2>Msg</h2>
+    
+    
+    <article id="shlib::msg_cerror">
+      <h3><code>shlib::msg_cerror</code></h3>
+      <p>Print a colorized error message to stderr (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The error message to print</td></tr>
+        
+      </table>
+      
+      
+      <p><strong>Stderr:</strong> The message prefixed with ISO8601 timestamp and red &#34;error: &#34;</p>
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_cerror &#34;Something went wrong&#34;
+# outputs: [2024-01-01T12:00:00-05:00] error: Something went wrong
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_cerrorn">
+      <h3><code>shlib::msg_cerrorn</code></h3>
+      <p>Print a colorized error message to stderr (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The error message to print</td></tr>
+        
+      </table>
+      
+      
+      <p><strong>Stderr:</strong> The message prefixed with ISO8601 timestamp and red &#34;error: &#34; followed by newline</p>
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_cerrorn &#34;Something went wrong&#34;
+# outputs: [2024-01-01T12:00:00-05:00] error: Something went wrong
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_cinfo">
+      <h3><code>shlib::msg_cinfo</code></h3>
+      <p>Print a colorized info message to stdout (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The info message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message prefixed with ISO8601 timestamp and blue &#34;info: &#34;</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_cinfo &#34;Processing file&#34;
+# outputs: [2024-01-01T12:00:00-05:00] info: Processing file
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_cinfon">
+      <h3><code>shlib::msg_cinfon</code></h3>
+      <p>Print a colorized info message to stdout (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The info message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message prefixed with ISO8601 timestamp and blue &#34;info: &#34; followed by newline</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_cinfon &#34;Processing complete&#34;
+# outputs: [2024-01-01T12:00:00-05:00] info: Processing complete
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_cwarn">
+      <h3><code>shlib::msg_cwarn</code></h3>
+      <p>Print a colorized warning message to stdout (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The warning message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message prefixed with ISO8601 timestamp and yellow &#34;warning: &#34;</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_cwarn &#34;This might cause issues&#34;
+# outputs: [2024-01-01T12:00:00-05:00] warning: This might cause issues
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_cwarnn">
+      <h3><code>shlib::msg_cwarnn</code></h3>
+      <p>Print a colorized warning message to stdout (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The warning message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message prefixed with ISO8601 timestamp and yellow &#34;warning: &#34; followed by newline</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_cwarnn &#34;This might cause issues&#34;
+# outputs: [2024-01-01T12:00:00-05:00] warning: This might cause issues
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_eerror">
+      <h3><code>shlib::msg_eerror</code></h3>
+      <p>Print an emoji error message to stderr (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The error message to print</td></tr>
+        
+      </table>
+      
+      
+      <p><strong>Stderr:</strong> The message prefixed with ISO8601 timestamp and &#34;❌️ &#34;</p>
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_eerror &#34;Something went wrong&#34;
+# outputs: [2024-01-01T12:00:00-05:00] ❌️  Something went wrong
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_eerrorn">
+      <h3><code>shlib::msg_eerrorn</code></h3>
+      <p>Print an emoji error message to stderr (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The error message to print</td></tr>
+        
+      </table>
+      
+      
+      <p><strong>Stderr:</strong> The message prefixed with ISO8601 timestamp and &#34;❌️ &#34; followed by newline</p>
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_eerrorn &#34;Something went wrong&#34;
+# outputs: [2024-01-01T12:00:00-05:00] ❌️  Something went wrong
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_einfo">
+      <h3><code>shlib::msg_einfo</code></h3>
+      <p>Print an emoji info message to stdout (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The info message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message prefixed with ISO8601 timestamp and &#34;ℹ️ &#34;</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_einfo &#34;Processing file&#34;
+# outputs: [2024-01-01T12:00:00-05:00] ℹ️  Processing file
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_einfon">
+      <h3><code>shlib::msg_einfon</code></h3>
+      <p>Print an emoji info message to stdout (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The info message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message prefixed with ISO8601 timestamp and &#34;ℹ️ &#34; followed by newline</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_einfon &#34;Processing complete&#34;
+# outputs: [2024-01-01T12:00:00-05:00] ℹ️  Processing complete
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_error">
+      <h3><code>shlib::msg_error</code></h3>
+      <p>Print an error message to stderr (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The error message to print</td></tr>
+        
+      </table>
+      
+      
+      <p><strong>Stderr:</strong> The message prefixed with ISO8601 timestamp and &#34;error: &#34;</p>
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_error &#34;Something went wrong&#34;
+# outputs: [2024-01-01T12:00:00-05:00] error: Something went wrong
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_errorn">
+      <h3><code>shlib::msg_errorn</code></h3>
+      <p>Print an error message to stderr (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The error message to print</td></tr>
+        
+      </table>
+      
+      
+      <p><strong>Stderr:</strong> The message prefixed with ISO8601 timestamp and &#34;error: &#34; followed by newline</p>
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_errorn &#34;Something went wrong&#34;
+# outputs: [2024-01-01T12:00:00-05:00] error: Something went wrong
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_ewarn">
+      <h3><code>shlib::msg_ewarn</code></h3>
+      <p>Print an emoji warning message to stdout (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The warning message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message prefixed with ISO8601 timestamp and &#34;⚠️ &#34;</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_ewarn &#34;This might cause issues&#34;
+# outputs: [2024-01-01T12:00:00-05:00] ⚠️  This might cause issues
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_ewarnn">
+      <h3><code>shlib::msg_ewarnn</code></h3>
+      <p>Print an emoji warning message to stdout (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The warning message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message prefixed with ISO8601 timestamp and &#34;⚠️ &#34; followed by newline</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_ewarnn &#34;This might cause issues&#34;
+# outputs: [2024-01-01T12:00:00-05:00] ⚠️  This might cause issues
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_info">
+      <h3><code>shlib::msg_info</code></h3>
+      <p>Print an info message to stdout (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The info message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message prefixed with ISO8601 timestamp and &#34;info: &#34;</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_info &#34;Processing file&#34;
+# outputs: [2024-01-01T12:00:00-05:00] info: Processing file
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_infon">
+      <h3><code>shlib::msg_infon</code></h3>
+      <p>Print an info message to stdout (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The info message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message prefixed with ISO8601 timestamp and &#34;info: &#34; followed by newline</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_infon &#34;Processing complete&#34;
+# outputs: [2024-01-01T12:00:00-05:00] info: Processing complete
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_statusfail">
+      <h3><code>shlib::msg_statusfail</code></h3>
+      <p>Print a failure status indicator (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Red X followed by message</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_statusfail &#34;Task failed&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_statusfailn">
+      <h3><code>shlib::msg_statusfailn</code></h3>
+      <p>Print a failure status indicator (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Red X followed by message and newline</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_statusfailn &#34;Task failed&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_statusok">
+      <h3><code>shlib::msg_statusok</code></h3>
+      <p>Print a success status indicator (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Green checkmark followed by message</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_statusok &#34;Task completed&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_statusokn">
+      <h3><code>shlib::msg_statusokn</code></h3>
+      <p>Print a success status indicator (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Green checkmark followed by message and newline</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_statusokn &#34;Task completed&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_statuspending">
+      <h3><code>shlib::msg_statuspending</code></h3>
+      <p>Print a pending status indicator (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Yellow hourglass followed by message</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_statuspending &#34;Waiting...&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_statuspendingn">
+      <h3><code>shlib::msg_statuspendingn</code></h3>
+      <p>Print a pending status indicator (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Yellow hourglass followed by message and newline</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_statuspendingn &#34;Waiting...&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_warn">
+      <h3><code>shlib::msg_warn</code></h3>
+      <p>Print a warning message to stdout (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The warning message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message prefixed with ISO8601 timestamp and &#34;warning: &#34;</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_warn &#34;This might cause issues&#34;
+# outputs: [2024-01-01T12:00:00-05:00] warning: This might cause issues
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::msg_warnn">
+      <h3><code>shlib::msg_warnn</code></h3>
+      <p>Print a warning message to stdout (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The warning message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message prefixed with ISO8601 timestamp and &#34;warning: &#34; followed by newline</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::msg_warnn &#34;This might cause issues&#34;
+# outputs: [2024-01-01T12:00:00-05:00] warning: This might cause issues
+</code></pre>
+      
+    </article>
+    
+    
+  </section>
+  
+  
+  <section id="strings">
+    <h2>Strings</h2>
+    
+    
+    <article id="shlib::str_contains">
+      <h3><code>shlib::str_contains</code></h3>
+      <p>Check if a string contains a substring</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to search in</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The substring to search for</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (String contains substring), 1 (String does not contain substring)
+      </p>
+      
+      
+      <pre><code>shlib::str_contains &#34;hello world&#34; &#34;world&#34; &amp;&amp; echo &#34;found&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_endswith">
+      <h3><code>shlib::str_endswith</code></h3>
+      <p>Check if a string ends with a suffix</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to check</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The suffix to check for</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (String ends with suffix), 1 (String does not end with suffix)
+      </p>
+      
+      
+      <pre><code>shlib::str_endswith &#34;hello world&#34; &#34;world&#34; &amp;&amp; echo &#34;yes&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_isempty">
+      <h3><code>shlib::str_isempty</code></h3>
+      <p>Check if a string is empty or contains only whitespace</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to check</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (String is empty or whitespace only), 1 (String contains non-whitespace characters)
+      </p>
+      
+      
+      <pre><code>shlib::str_isempty &#34;   &#34; &amp;&amp; echo &#34;empty&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_len">
+      <h3><code>shlib::str_len</code></h3>
+      <p>Get the length of a string</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to measure</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The length of the string</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::str_len &#34;hello&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_ltrim">
+      <h3><code>shlib::str_ltrim</code></h3>
+      <p>Remove leading whitespace from a string</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to trim</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The string with leading whitespace removed</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::str_ltrim &#34;  hello world&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_padleft">
+      <h3><code>shlib::str_padleft</code></h3>
+      <p>Pad a string on the left to a specified length</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to pad</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>The desired total length</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>The padding character (default: space)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The padded string</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::str_padleft &#34;42&#34; 5 &#34;0&#34;  # outputs &#34;00042&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_padright">
+      <h3><code>shlib::str_padright</code></h3>
+      <p>Pad a string on the right to a specified length</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to pad</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>The desired total length</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>The padding character (default: space)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The padded string</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::str_padright &#34;hi&#34; 5 &#34;-&#34;  # outputs &#34;hi---&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_repeat">
+      <h3><code>shlib::str_repeat</code></h3>
+      <p>Repeat a string N times</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to repeat</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>The number of times to repeat (default: 1)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The repeated string</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::str_repeat &#34;ab&#34; 3  # outputs &#34;ababab&#34;
+shlib::str_repeat &#34;-&#34; 10  # outputs &#34;----------&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_rtrim">
+      <h3><code>shlib::str_rtrim</code></h3>
+      <p>Remove trailing whitespace from a string</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to trim</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The string with trailing whitespace removed</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::str_rtrim &#34;hello world  &#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_split">
+      <h3><code>shlib::str_split</code></h3>
+      <p>Split a string into an array using a separator</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The name of the array variable to store results (without $)</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The string to split</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>The separator (default: &#34; &#34;)</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::str_split result &#34;a,b,c&#34; &#34;,&#34;
+# result is now (a b c)
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_startswith">
+      <h3><code>shlib::str_startswith</code></h3>
+      <p>Check if a string starts with a prefix</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to check</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>The prefix to check for</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (String starts with prefix), 1 (String does not start with prefix)
+      </p>
+      
+      
+      <pre><code>shlib::str_startswith &#34;hello world&#34; &#34;hello&#34; &amp;&amp; echo &#34;yes&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_tolower">
+      <h3><code>shlib::str_tolower</code></h3>
+      <p>Convert a string to lowercase</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to convert</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The lowercase string</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::str_tolower &#34;HELLO&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_toupper">
+      <h3><code>shlib::str_toupper</code></h3>
+      <p>Convert a string to uppercase</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to convert</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The uppercase string</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::str_toupper &#34;hello&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::str_trim">
+      <h3><code>shlib::str_trim</code></h3>
+      <p>Remove leading and trailing whitespace from a string</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The string to trim</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The trimmed string</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::str_trim &#34;  hello world  &#34;
+</code></pre>
+      
+    </article>
+    
+    
+  </section>
+  
+  
+  <section id="time">
+    <h2>Time</h2>
+    
+    
+    <article id="shlib::time_add">
+      <h3><code>shlib::time_add</code></h3>
+      <p>Add time units to timestamp</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>int</td><td>Unix timestamp</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>Amount to add (can be negative)</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>Unit: seconds, minutes, hours, days, weeks</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> New Unix timestamp</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::time_add 1704067200 1 days    # add 1 day
+shlib::time_add 1704067200 -2 hours  # subtract 2 hours
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::time_diff">
+      <h3><code>shlib::time_diff</code></h3>
+      <p>Calculate difference between timestamps</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>int</td><td>First Unix timestamp</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>Second Unix timestamp</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>Optional unit: seconds (default), minutes, hours, days, weeks</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Difference (ts1 - ts2) in specified unit (integer division)</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::time_diff 1704153600 1704067200          # outputs: 86400 (seconds)
+shlib::time_diff 1704153600 1704067200 hours    # outputs: 24
+shlib::time_diff 1704153600 1704067200 days     # outputs: 1
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::time_duration">
+      <h3><code>shlib::time_duration</code></h3>
+      <p>Format seconds as human-readable duration</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>int</td><td>Number of seconds</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>Optional format: short (default), long, compact</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Human-readable duration string</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::time_duration 90061              # outputs: 1d 1h 1m 1s
+shlib::time_duration 90061 long         # outputs: 1 day, 1 hour, 1 minute, 1 second
+shlib::time_duration 90061 compact      # outputs: 1d1h1m1s
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::time_elapsed">
+      <h3><code>shlib::time_elapsed</code></h3>
+      <p>Format elapsed time since start timestamp</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>int</td><td>Start Unix timestamp</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>Optional format: short (default), long, compact</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Elapsed time as human-readable duration</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>start=$(shlib::time_now)
+sleep 5
+shlib::time_elapsed &#34;$start&#34;  # outputs: 5s
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::time_fromunix">
+      <h3><code>shlib::time_fromunix</code></h3>
+      <p>Format Unix timestamp with format string</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>int</td><td>Unix timestamp</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>Format string (strftime compatible)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Formatted date/time string</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Success), 1 (Invalid timestamp or format)
+      </p>
+      
+      
+      <pre><code>shlib::time_fromunix 1704067200 &#34;%Y-%m-%d&#34;  # outputs: 2024-01-01
+shlib::time_fromunix 1704067200 &#34;%H:%M:%S&#34;  # outputs: 12:00:00
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::time_isafter">
+      <h3><code>shlib::time_isafter</code></h3>
+      <p>Check if timestamp A is after timestamp B</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>int</td><td>First Unix timestamp</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>Second Unix timestamp</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (ts1 &gt; ts2), 1 (ts1 &lt;= ts2)
+      </p>
+      
+      
+      <pre><code>shlib::time_isafter 1704153600 1704067200 &amp;&amp; echo &#34;later&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::time_isbefore">
+      <h3><code>shlib::time_isbefore</code></h3>
+      <p>Check if timestamp A is before timestamp B</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>int</td><td>First Unix timestamp</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>Second Unix timestamp</td></tr>
+        
+      </table>
+      
+      
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (ts1 &lt; ts2), 1 (ts1 &gt;= ts2)
+      </p>
+      
+      
+      <pre><code>shlib::time_isbefore 1704067200 1704153600 &amp;&amp; echo &#34;earlier&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::time_now">
+      <h3><code>shlib::time_now</code></h3>
+      <p>Get current Unix timestamp</p>
+      
+      <p><strong>Stdout:</strong> The current Unix timestamp in seconds</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::time_now  # outputs: 1704067200
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::time_nowiso">
+      <h3><code>shlib::time_nowiso</code></h3>
+      <p>Get current datetime in ISO 8601 format</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>Optional: &#34;local&#34; for local time, default is UTC</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Current datetime in ISO 8601 format</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::time_nowiso         # outputs: 2024-01-01T12:00:00Z
+shlib::time_nowiso local   # outputs: 2024-01-01T07:00:00-05:00
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::time_today">
+      <h3><code>shlib::time_today</code></h3>
+      <p>Get current date as YYYY-MM-DD</p>
+      
+      <p><strong>Stdout:</strong> Current date in YYYY-MM-DD format</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::time_today  # outputs: 2024-01-01
+</code></pre>
+      
+    </article>
+    
+    
+  </section>
+  
+  
+  <section id="ui">
+    <h2>Ui</h2>
+    
+    
+    <article id="shlib::ui_ansi256palette">
+      <h3><code>shlib::ui_ansi256palette</code></h3>
+      <p>Display the 256 color palette</p>
+      
+      <p><strong>Stdout:</strong> The 256 color palette with standard colors, 216 colors, and grayscale</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::ui_ansi256palette
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_ansibgcolors">
+      <h3><code>shlib::ui_ansibgcolors</code></h3>
+      <p>Display 16 background ANSI color codes (40-47, 100-107)</p>
+      
+      <p><strong>Stdout:</strong> A formatted table showing background colors</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::ui_ansibgcolors
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_ansicolormatrix">
+      <h3><code>shlib::ui_ansicolormatrix</code></h3>
+      <p>Display standard foreground/background color combinations matrix</p>
+      
+      <p><strong>Stdout:</strong> A matrix of standard FG (30-37) x BG (40-47) combinations</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::ui_ansicolormatrix
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_ansicolormatrix_bright">
+      <h3><code>shlib::ui_ansicolormatrix_bright</code></h3>
+      <p>Display bright foreground/background color combinations matrix</p>
+      
+      <p><strong>Stdout:</strong> A matrix of bright FG (90-97) x BG (100-107) combinations</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::ui_ansicolormatrix_bright
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_ansifgcolors">
+      <h3><code>shlib::ui_ansifgcolors</code></h3>
+      <p>Display 16 foreground ANSI color codes (30-37, 90-97)</p>
+      
+      <p><strong>Stdout:</strong> A formatted table showing foreground colors</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::ui_ansifgcolors
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_ansistyles">
+      <h3><code>shlib::ui_ansistyles</code></h3>
+      <p>Display ANSI text styles with codes and examples</p>
+      
+      <p><strong>Stdout:</strong> A formatted table showing text styles</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::ui_ansistyles
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_banner">
+      <h3><code>shlib::ui_banner</code></h3>
+      <p>Render text as ASCII art banner using best available method</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The text to render</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> ASCII art banner (toilet &gt; figlet &gt; builtin)</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds (falls back to builtin))
+      </p>
+      
+      
+      <pre><code>shlib::ui_banner &#34;HELLO&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_banner_builtin">
+      <h3><code>shlib::ui_banner_builtin</code></h3>
+      <p>Render text as ASCII art banner using pure bash 5x5 block font</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The text to render (A-Z, 0-9, space, and ! ? . - : _)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> Five lines of ASCII art block letters</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::ui_banner_builtin &#34;HELLO&#34;
+shlib::ui_banner_builtin &#34;TEST 123&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_banner_figlet">
+      <h3><code>shlib::ui_banner_figlet</code></h3>
+      <p>Render text as ASCII art banner using figlet</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The text to render</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>Font name (optional, default: standard)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> ASCII art from figlet</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Success), 1 (figlet not installed)
+      </p>
+      
+      
+      <pre><code>shlib::ui_banner_figlet &#34;Hello&#34;
+shlib::ui_banner_figlet &#34;Hello&#34; &#34;banner&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_banner_toilet">
+      <h3><code>shlib::ui_banner_toilet</code></h3>
+      <p>Render text as ASCII art banner using toilet</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The text to render</td></tr>
+        
+        <tr><td><code>$2</code></td><td>string</td><td>Font name (optional, default: standard)</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>Filter (optional, e.g., gay, metal, border)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> ASCII art from toilet</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Success), 1 (toilet not installed)
+      </p>
+      
+      
+      <pre><code>shlib::ui_banner_toilet &#34;Hello&#34;
+shlib::ui_banner_toilet &#34;Hello&#34; &#34;mono12&#34;
+shlib::ui_banner_toilet &#34;Hello&#34; &#34;mono12&#34; &#34;gay&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_header">
+      <h3><code>shlib::ui_header</code></h3>
+      <p>Print a bold header message to stdout (without newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The header message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message in bold</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::ui_header &#34;Section Title&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_headern">
+      <h3><code>shlib::ui_headern</code></h3>
+      <p>Print a bold header message to stdout (with newline)</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The header message to print</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The message in bold followed by newline</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::ui_headern &#34;Section Title&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_hr">
+      <h3><code>shlib::ui_hr</code></h3>
+      <p>Draw a horizontal rule/divider line</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>Optional label to display in the middle</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>Width of the rule (default: 40)</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>Character to use (default: ─)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> A horizontal divider line</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::ui_hr
+shlib::ui_hr &#34;Section&#34;
+shlib::ui_hr &#34;Title&#34; 60 &#34;=&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_hrn">
+      <h3><code>shlib::ui_hrn</code></h3>
+      <p>Draw a horizontal rule with newline</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>Optional label to display in the middle</td></tr>
+        
+        <tr><td><code>$2</code></td><td>int</td><td>Width of the rule (default: 40)</td></tr>
+        
+        <tr><td><code>$3</code></td><td>string</td><td>Character to use (default: ─)</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> A horizontal divider line followed by newline</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        0 (Always succeeds)
+      </p>
+      
+      
+      <pre><code>shlib::ui_hrn &#34;Section Title&#34;
+</code></pre>
+      
+    </article>
+    
+    
+    
+    <article id="shlib::ui_spinner">
+      <h3><code>shlib::ui_spinner</code></h3>
+      <p>Run a command with a spinner animation</p>
+      
+      <table>
+        <tr><th>Arg</th><th>Type</th><th>Description</th></tr>
+        
+        <tr><td><code>$1</code></td><td>string</td><td>The message to display next to the spinner</td></tr>
+        
+        <tr><td><code>$@</code></td><td>string</td><td>The command and its arguments to run</td></tr>
+        
+      </table>
+      
+      <p><strong>Stdout:</strong> The spinner animation and message while running</p>
+      
+      
+      <p><strong>Exit codes:</strong>
+        Returns (the exit code of the executed command)
+      </p>
+      
+      
+      <pre><code>shlib::ui_spinner &#34;Installing packages&#34; apt-get install -y curl
+shlib::ui_spinner &#34;Building project&#34; make -j4
+</code></pre>
+      
+    </article>
+    
+    
+  </section>
+  
+
+  <footer class="meta">
+    <p>Generated by hack/render from the src/ fragments &middot; shlib 0.0.0-dev</p>
+  </footer>
+</div>
+</body>
+</html>
