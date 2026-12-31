@@ -50,3 +50,12 @@
     shlib::kv_find result kv ""
     [[ ${#result[@]} -eq 2 ]]
 }
+
+@test "shlib::kv_find rejects destination aliasing source" {
+    declare -A kv
+    kv[alice]="admin"
+    local status=0
+    shlib::kv_find kv kv "admin" || status=$?
+    [[ $status -eq 1 ]]
+    [[ "${kv[alice]}" == "admin" ]]
+}

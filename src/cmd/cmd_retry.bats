@@ -44,3 +44,8 @@
     [[ "$status" -eq 0 ]]
     rm -f "$tmpfile"
 }
+
+@test "shlib::cmd_retry with no command returns 1" {
+    run shlib::cmd_retry 2 0
+    [[ "$status" -eq 1 ]]
+}

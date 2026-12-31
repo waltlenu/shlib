@@ -25,11 +25,9 @@
     [[ "${output}" == *"] info: tab	here" ]]
 }
 
-@test "shlib::msg_infon outputs message with timestamp" {
-    run shlib::msg_infon "test message"
+@test "shlib::msg_info joins arguments with spaces regardless of caller IFS" {
+    local IFS=,
+    run shlib::msg_info a b c
     check_timestamp_prefix "$output"
-    [[ "${output}" == *"] info: test message" ]]
-    local lines
-    lines=$(shlib::msg_infon "test message" 2>&1 | wc -l)
-    [[ "$lines" -eq 0 ]]
+    [[ "${output}" == *"] info: a b c" ]]
 }

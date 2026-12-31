@@ -37,3 +37,18 @@
     run shlib::str_repeat "-" 5
     [[ "${output}" == "-----" ]]
 }
+
+@test "shlib::str_repeat prints literal -n string" {
+    run shlib::str_repeat "-n" 1
+    [[ "${output}" == "-n" ]]
+}
+
+@test "shlib::str_repeat with leading-zero count" {
+    run shlib::str_repeat "ab" 03
+    [[ "${output}" == "ababab" ]]
+}
+
+@test "shlib::str_repeat rejects non-integer count" {
+    run shlib::str_repeat "hello" abc
+    [[ "$status" -eq 1 ]]
+}

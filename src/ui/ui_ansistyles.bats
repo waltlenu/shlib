@@ -14,13 +14,24 @@
     [[ "$rows" -eq 9 ]]
 }
 
-@test "shlib::ui_ansistyles includes every style code" {
+@test "shlib::ui_ansistyles pairs each style name with its code" {
     run shlib::ui_ansistyles
-    local code
-    for code in 0 1 2 3 4 5 7 8 9; do
-        if [[ "$output" != *$'\033['"$code"m* ]]; then
-            printf 'missing style code %s\n' "$code" >&2
-            return 1
-        fi
+    local i name code line found
+    for i in "${!SHLIB_ANSI_STYLENAMES[@]}"; do
+        name="${SHLIB_ANSI_STYLENAMES[$i]}"
+        code="${SHLIB_ANSI_STYLECODES[$i]}"
+        found=0
+        while IFS= read -r line; do
+            if [[ "$line" == *"$name"* ]]; then
+                [[ "$line" == *$'\033['"$code"m* ]] || return 1
+                found=1
+            fi
+        done <<<"$output"
+        [[ $found -eq 1 ]]
     done
+}
+
+@test "shlib::ui_ansistyles code column has no literal escape text" {
+    run shlib::ui_ansistyles
+    [[ "$output" != *'\033['* ]]
 }

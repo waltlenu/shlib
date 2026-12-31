@@ -37,3 +37,18 @@
     shlib::kv_map kv 'cat'
     [[ "${kv[a]}" == "test" ]]
 }
+
+@test "shlib::kv_map returns 1 when transform command fails" {
+    declare -A kv
+    kv[a]="test"
+    local status=0
+    shlib::kv_map kv 'false' || status=$?
+    [[ $status -eq 1 ]]
+}
+
+@test "shlib::kv_map preserves embedded newlines in values" {
+    declare -A kv
+    kv[multi]=$'line1\nline2'
+    shlib::kv_map kv 'cat'
+    [[ "${kv[multi]}" == $'line1\nline2' ]]
+}

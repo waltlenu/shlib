@@ -17,3 +17,8 @@
     run shlib::str_trim "   "
     [[ "${output}" == "" ]]
 }
+
+@test "shlib::str_trim prints literal -n string" {
+    run shlib::str_trim "-n"
+    [[ "${output}" == "-n" ]]
+}

@@ -71,9 +71,8 @@ But if you prefer the very [latest](https://raw.githubusercontent.com/waltlenu/s
 
 Most functions are self-contained. The exceptions: the `shlib::ui_ansi_*`
 table functions read the `SHLIB_ANSI_*` global arrays defined at the top
-of `shlib.bash`, `shlib::msg_status*` call their `n`-sibling, and
-`shlib::time_elapsed` calls `shlib::time_duration`. Copy those together
-with their dependencies.
+of `shlib.bash`, and `shlib::time_elapsed` calls `shlib::time_duration`.
+Copy those together with their dependencies.
 
 ### Examples
 

@@ -65,3 +65,15 @@
     [[ ${#result[@]} -eq 1 ]]
     [[ "${result[key]}" == "value" ]]
 }
+
+@test "shlib::kv_merge with destination among sources" {
+    declare -A base
+    base[x]="1"
+    base[y]="keep"
+    declare -A over
+    over[x]="override"
+    shlib::kv_merge base base over
+    [[ ${#base[@]} -eq 2 ]]
+    [[ "${base[x]}" == "override" ]]
+    [[ "${base[y]}" == "keep" ]]
+}

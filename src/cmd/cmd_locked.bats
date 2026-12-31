@@ -126,3 +126,27 @@
     [[ "$status" -eq 3 ]]
     [[ ! -d "${lockfile}.lock" ]]
 }
+
+@test "shlib::cmd_locked with missing arguments returns 1" {
+    run shlib::cmd_locked
+    [[ "$status" -eq 1 ]]
+    run shlib::cmd_locked /tmp/x 5
+    [[ "$status" -eq 1 ]]
+}
+
+@test "shlib::cmd_locked records BASHPID when invoked in a subshell" {
+    lockfile=$(mktemp -u)
+    shlib::cmd_locked "$lockfile" 5 sleep 1 &
+    local cp
+    cp=$!
+    local i
+    for ((i = 0; i < 100; i++)); do
+        [[ -f "${lockfile}.lock/pid" ]] && break
+        sleep 0.05
+    done
+    [[ -f "${lockfile}.lock/pid" ]]
+    # The pidfile must name the background subshell ($cp), not the
+    # parent test shell ($$ would be wrong here)
+    [[ "$(cat "${lockfile}.lock/pid")" == "$cp" ]]
+    wait "$cp"
+}

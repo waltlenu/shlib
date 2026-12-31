@@ -2,7 +2,7 @@
 # @arg $1 string The name of the associative array variable (without $)
 # @arg $2 string The key to set
 # @arg $3 string The value to set
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   declare -A config
 #   shlib::kv_set config "host" "localhost"

@@ -1,4 +1,4 @@
-@test "shlib::msg_warn outputs with timestamp to stderr" {
+@test "shlib::msg_warn outputs with timestamp to stdout" {
     run shlib::msg_warn "test message"
     check_timestamp_prefix "$output"
     [[ "${output}" == *"] warning: test message" ]]
@@ -19,11 +19,8 @@
     [[ "${output}" == *"] warning: a b c" ]]
 }
 
-@test "shlib::msg_warnn outputs with timestamp to stderr" {
-    run shlib::msg_warnn "test message"
-    check_timestamp_prefix "$output"
-    [[ "${output}" == *"] warning: test message" ]]
-    local lines
-    lines=$(shlib::msg_warnn "test message" 2>&1 | wc -l)
-    [[ "$lines" -eq 0 ]]
+@test "shlib::msg_warn writes only to stdout" {
+    local out
+    out=$(shlib::msg_warn "test" 2>/dev/null)
+    [[ -n "$out" ]]
 }

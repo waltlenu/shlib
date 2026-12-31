@@ -1,8 +1,3 @@
-check_timestamp_prefix() {
-    local output="$1"
-    [[ "$output" =~ ^\[[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{2}:[0-9]{2}\] ]]
-}
-
 @test "shlib::msg_cerror outputs colorized error with timestamp to stderr" {
     run shlib::msg_cerror "test message"
     check_timestamp_prefix "$output"
@@ -18,11 +13,14 @@ check_timestamp_prefix() {
     [[ "${output}" == *$'] \033[31merror:\033[0m ' ]]
 }
 
-@test "shlib::msg_cerrorn outputs colorized error with timestamp to stderr" {
-    run shlib::msg_cerrorn "test message"
+@test "shlib::msg_cerror writes only to stderr" {
+    local out
+    out=$(shlib::msg_cerror "test" 2>/dev/null)
+    [[ -z "$out" ]]
+}
+
+@test "shlib::msg_cerror with multiple arguments concatenates" {
+    run shlib::msg_cerror "a" "b" "c"
     check_timestamp_prefix "$output"
-    [[ "${output}" == *$'] \033[31merror:\033[0m test message' ]]
-    local lines
-    lines=$(shlib::msg_cerrorn "test message" 2>&1 | wc -l)
-    [[ "$lines" -eq 0 ]]
+    [[ "${output}" == *$'] \033[31merror:\033[0m a b c' ]]
 }

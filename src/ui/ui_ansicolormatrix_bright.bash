@@ -1,6 +1,6 @@
 # @description Display bright foreground/background color combinations matrix
 # @stdout A matrix of bright FG (90-97) x BG (100-107) combinations
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   shlib::ui_ansicolormatrix_bright
 shlib::ui_ansicolormatrix_bright() {
@@ -12,7 +12,7 @@ shlib::ui_ansicolormatrix_bright() {
         printf ' %-5s' "$j"
     done
     echo
-    printf '%s\n' "----------------------------------------------------------------"
+    printf '%s\n' "--------------------------------------------------------"
     for i in "${SHLIB_ANSI_FGCODES[@]:8:8}"; do
         printf '%-8s' "$i"
         for j in "${SHLIB_ANSI_BGCODES[@]:8:8}"; do

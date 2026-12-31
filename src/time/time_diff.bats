@@ -41,3 +41,13 @@
     run shlib::time_diff 1000 1000
     [[ "$output" == "0" ]]
 }
+
+@test "shlib::time_diff rejects non-integer input" {
+    run shlib::time_diff 1000 abc
+    [[ "$status" -eq 1 ]]
+}
+
+@test "shlib::time_diff rejects missing arguments" {
+    run shlib::time_diff 1000
+    [[ "$status" -eq 1 ]]
+}

@@ -19,3 +19,13 @@
 @test "shlib::time_isbefore with zero timestamps" {
     shlib::time_isbefore 0 1
 }
+
+@test "shlib::time_isbefore returns 2 for non-integer input" {
+    run shlib::time_isbefore 1000 abc
+    [[ "$status" -eq 2 ]]
+}
+
+@test "shlib::time_isbefore returns 2 for missing argument" {
+    run shlib::time_isbefore 1000
+    [[ "$status" -eq 2 ]]
+}

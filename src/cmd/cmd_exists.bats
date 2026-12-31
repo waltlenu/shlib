@@ -19,3 +19,8 @@
     bats_require_minimum_version "1.5.0"
     run ! shlib::cmd_exists nonexistent_command_12345
 }
+
+@test "shlib::cmd_exists returns 1 with no arguments" {
+    run shlib::cmd_exists
+    [[ "$status" -eq 1 ]]
+}

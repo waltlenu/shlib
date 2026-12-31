@@ -50,3 +50,10 @@ check_duration() {
     check_duration -90 long "-1 minute, 30 seconds"
     check_duration 0 long "0 seconds"
 }
+
+@test "shlib::time_duration long format does not abort strict-mode caller" {
+    run bash -c "source '${PROJECT_DIR}/../shlib.bash'; shlib::time_duration 90061 long; echo reached"
+    [[ "$status" -eq 0 ]]
+    [[ "$output" == *"1 day, 1 hour, 1 minute, 1 second"* ]]
+    [[ "$output" == *"reached"* ]]
+}

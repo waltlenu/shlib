@@ -1,7 +1,7 @@
 # @description Get all keys from an associative array into a regular array
 # @arg $1 string The name of the destination array variable (without $)
 # @arg $2 string The name of the associative array variable (without $)
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   declare -A config
 #   config[host]="localhost"

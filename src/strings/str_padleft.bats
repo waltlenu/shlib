@@ -24,3 +24,24 @@
     [[ "${#output}" -ge 5 ]]
     [[ "${output}" == *"x" ]]
 }
+
+@test "shlib::str_padleft multi-character pad fits exact length" {
+    run shlib::str_padleft "x" 4 "ab"
+    [[ "${output}" == "abax" ]]
+    [[ "${#output}" -eq 4 ]]
+}
+
+@test "shlib::str_padleft with leading-zero length" {
+    run shlib::str_padleft "42" 05 "0"
+    [[ "${output}" == "00042" ]]
+}
+
+@test "shlib::str_padleft rejects invalid length" {
+    run shlib::str_padleft "42" abc "0"
+    [[ "$status" -eq 1 ]]
+}
+
+@test "shlib::str_padleft prints literal -n string" {
+    run shlib::str_padleft "-n" 1
+    [[ "${output}" == "-n" ]]
+}

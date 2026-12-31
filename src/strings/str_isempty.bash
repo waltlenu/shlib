@@ -5,8 +5,8 @@
 # @example
 #   shlib::str_isempty "   " && echo "empty"
 shlib::str_isempty() {
-    local trimmed
-    trimmed="${1#"${1%%[![:space:]]*}"}"
-    trimmed="${trimmed%"${trimmed##*[![:space:]]}"}"
-    [[ -z "$trimmed" ]]
+    local _shlib_trimmed
+    _shlib_trimmed="${1#"${1%%[![:space:]]*}"}"
+    _shlib_trimmed="${_shlib_trimmed%"${_shlib_trimmed##*[![:space:]]}"}"
+    [[ -z "$_shlib_trimmed" ]]
 }

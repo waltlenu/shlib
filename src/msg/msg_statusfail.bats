@@ -14,7 +14,8 @@
     [[ "$output" == *"✖"* ]]
 }
 
-@test "shlib::msg_statusfailn omits newline" {
-    line_count=$(shlib::msg_statusfailn "Error" | wc -l)
-    [[ "$line_count" -eq 0 ]]
+@test "shlib::msg_statusfail writes only to stdout" {
+    local out
+    out=$(shlib::msg_statusfail "Error" 2>/dev/null)
+    [[ -n "$out" ]]
 }

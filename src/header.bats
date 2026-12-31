@@ -23,7 +23,7 @@ setup() {
 #######################################
 
 @test "bash version is 4.4 or higher" {
-    [[ "${BASH_VERSINFO[0]}" -gt 4 || ( "${BASH_VERSINFO[0]}" -eq 4 && "${BASH_VERSINFO[1]}" -ge 4 ) ]]
+    [[ "${BASH_VERSINFO[0]}" -gt 4 || ("${BASH_VERSINFO[0]}" -eq 4 && "${BASH_VERSINFO[1]}" -ge 4) ]]
 }
 
 @test "bats version is 1.5.0 or higher" {

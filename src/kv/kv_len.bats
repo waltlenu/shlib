@@ -27,3 +27,10 @@
     [[ "${status}" -eq 0 ]]
     [[ "${output}" == "0" ]]
 }
+
+@test "shlib::kv_len returns 0 for declared-but-unset map" {
+    declare -A kv
+    run shlib::kv_len kv
+    [[ "${status}" -eq 0 ]]
+    [[ "${output}" == "0" ]]
+}

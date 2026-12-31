@@ -13,11 +13,14 @@
     [[ "${output}" == *$'] \033[33mwarning:\033[0m ' ]]
 }
 
-@test "shlib::msg_cwarnn outputs colorized warning with timestamp" {
-    run shlib::msg_cwarnn "test message"
+@test "shlib::msg_cwarn writes only to stdout" {
+    local out
+    out=$(shlib::msg_cwarn "test" 2>/dev/null)
+    [[ -n "$out" ]]
+}
+
+@test "shlib::msg_cwarn with multiple arguments concatenates" {
+    run shlib::msg_cwarn "a" "b" "c"
     check_timestamp_prefix "$output"
-    [[ "${output}" == *$'] \033[33mwarning:\033[0m test message' ]]
-    local lines
-    lines=$(shlib::msg_cwarnn "test message" 2>&1 | wc -l)
-    [[ "$lines" -eq 0 ]]
+    [[ "${output}" == *$'] \033[33mwarning:\033[0m a b c' ]]
 }

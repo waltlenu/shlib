@@ -3,7 +3,7 @@
 # @arg $2 int Width of the rule (default: 40)
 # @arg $3 string Character to use (default: ─)
 # @stdout A horizontal divider line
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   shlib::ui_hrn
 #   shlib::ui_hrn "Section"

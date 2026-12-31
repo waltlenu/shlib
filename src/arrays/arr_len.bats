@@ -29,3 +29,17 @@
     [[ "$status" -eq 0 ]]
     [[ "$output" == "0" ]]
 }
+
+@test "shlib::arr_len returns 0 for declared-but-unset array" {
+    local -a arr
+    run shlib::arr_len arr
+    [[ "$status" -eq 0 ]]
+    [[ "$output" == "0" ]]
+}
+
+@test "shlib::arr_len counts sparse array without element 0" {
+    local -a arr=([1]=b [2]=c)
+    run shlib::arr_len arr
+    [[ "$status" -eq 0 ]]
+    [[ "$output" == "2" ]]
+}

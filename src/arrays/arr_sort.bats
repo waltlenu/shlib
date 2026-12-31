@@ -57,3 +57,12 @@
     [[ "${arr[1]}" == $'a\nb' ]]
     [[ "${arr[2]}" == "b" ]]
 }
+
+@test "shlib::arr_sort uses byte-wise lexicographic order" {
+    local -a arr=(a B c A)
+    shlib::arr_sort arr
+    [[ "${arr[0]}" == "A" ]]
+    [[ "${arr[1]}" == "B" ]]
+    [[ "${arr[2]}" == "a" ]]
+    [[ "${arr[3]}" == "c" ]]
+}

@@ -63,3 +63,19 @@
     [[ "$status" -eq 1 ]]
     [[ "$output" == *$'\033[?25h'* ]]
 }
+
+@test "shlib::ui_spinner with missing command returns 1" {
+    run shlib::ui_spinner "Testing"
+    [[ "$status" -eq 1 ]]
+}
+
+@test "shlib::ui_spinner with no arguments returns 1" {
+    run shlib::ui_spinner
+    [[ "$status" -eq 1 ]]
+}
+
+@test "shlib::ui_spinner keeps spinner frames off command stdout" {
+    local out
+    out=$(shlib::ui_spinner "Testing" echo hello 2>/dev/null)
+    [[ "$out" == "hello" ]]
+}

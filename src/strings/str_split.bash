@@ -2,7 +2,7 @@
 # @arg $1 string The name of the array variable to store results (without $)
 # @arg $2 string The string to split
 # @arg $3 string The separator (default: " ")
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   shlib::str_split result "a,b,c" ","
 #   # result is now (a b c)

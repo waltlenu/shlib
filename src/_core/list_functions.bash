@@ -1,10 +1,9 @@
 # @description List all shlib functions
 # @stdout One function name per line, sorted alphabetically
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
+# @example
+#   shlib::list_functions | grep arr_len
+#   # outputs: shlib::arr_len
 shlib::list_functions() {
-    declare -F | while read -r _ _ name; do
-        if [[ "$name" == shlib::* ]]; then
-            echo "$name"
-        fi
-    done | sort
+    compgen -A function 'shlib::' | sort
 }

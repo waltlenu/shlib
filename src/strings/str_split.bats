@@ -74,3 +74,19 @@
     [[ "${result[2]}" == "b" ]]
     [[ "${result[3]}" == "" ]]
 }
+
+@test "shlib::str_split treats glob characters in separator literally" {
+    shlib::str_split result "a*b*c" "*"
+    [[ ${#result[@]} -eq 3 ]]
+    [[ "${result[0]}" == "a" ]]
+    [[ "${result[1]}" == "b" ]]
+    [[ "${result[2]}" == "c" ]]
+}
+
+@test "shlib::str_split resets pre-populated target array" {
+    result=(old values)
+    shlib::str_split result "a,b" ","
+    [[ ${#result[@]} -eq 2 ]]
+    [[ "${result[0]}" == "a" ]]
+    [[ "${result[1]}" == "b" ]]
+}

@@ -14,3 +14,9 @@
     bats_require_minimum_version "1.5.0"
     run ! shlib::str_endswith "hello world" "hello"
 }
+
+@test "shlib::str_endswith treats glob characters in suffix literally" {
+    bats_require_minimum_version "1.5.0"
+    run ! shlib::str_endswith "abc" "*c"
+    shlib::str_endswith "ab*" "*"
+}

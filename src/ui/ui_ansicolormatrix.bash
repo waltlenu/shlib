@@ -1,6 +1,6 @@
 # @description Display standard foreground/background color combinations matrix
 # @stdout A matrix of standard FG (30-37) x BG (40-47) combinations
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   shlib::ui_ansicolormatrix
 shlib::ui_ansicolormatrix() {

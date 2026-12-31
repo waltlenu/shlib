@@ -54,3 +54,18 @@
     run bash -c "source '${PROJECT_DIR}/../shlib.bash'; shlib::cmd_timeout 5 bash -c 'exit 3'"
     [[ "$status" -eq 3 ]]
 }
+
+@test "shlib::cmd_timeout does not confuse self-exit 143 with timeout" {
+    run shlib::cmd_timeout 5 bash -c 'exit 143'
+    [[ "$status" -eq 143 ]]
+}
+
+@test "shlib::cmd_timeout does not confuse self-exit 137 with timeout" {
+    run shlib::cmd_timeout 5 bash -c 'exit 137'
+    [[ "$status" -eq 137 ]]
+}
+
+@test "shlib::cmd_timeout with no command returns 1" {
+    run shlib::cmd_timeout 5
+    [[ "$status" -eq 1 ]]
+}

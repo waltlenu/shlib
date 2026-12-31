@@ -1,7 +1,7 @@
 # @description Merge multiple arrays into a destination array
 # @arg $1 string The name of the destination array variable (without $)
 # @arg $@ string Names of source arrays to merge (without $)
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   arr1=(a b)
 #   arr2=(c d)

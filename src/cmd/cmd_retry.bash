@@ -5,11 +5,15 @@
 # @stdout Command output from the successful attempt (if any)
 # @stderr Command errors (if any)
 # @exitcode 0 Command succeeded within max attempts
-# @exitcode 1 All attempts failed
+# @exitcode 1 All attempts failed, or invalid/missing arguments
 # @example
 #   shlib::cmd_retry 3 1 curl -f http://example.com   # retry 3 times, 1s delay
 #   shlib::cmd_retry 5 0 test -f /path/to/file        # retry 5 times, no delay
 shlib::cmd_retry() {
+    # Requires max_attempts, delay, and at least one command argument
+    if [[ $# -lt 3 ]]; then
+        return 1
+    fi
     local max_attempts="$1"
     local delay="$2"
     shift 2

@@ -1,6 +1,6 @@
 # @description Remove the last element from an array
 # @arg $1 string The name of the array variable (without $)
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   my_array=(a b c d)
 #   shlib::arr_pop my_array

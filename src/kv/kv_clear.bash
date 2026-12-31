@@ -1,6 +1,6 @@
 # @description Remove all entries from an associative array
 # @arg $1 string The name of the associative array variable (without $)
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   declare -A config
 #   config[host]="localhost"

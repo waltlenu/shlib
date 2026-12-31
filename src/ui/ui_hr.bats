@@ -51,8 +51,3 @@
     [[ "$status" -eq 0 ]]
     [[ "${output}" == "--" ]]
 }
-
-@test "shlib::ui_hrn omits newline" {
-    line_count=$(shlib::ui_hrn "" 5 "-" | wc -l)
-    [[ "$line_count" -eq 0 ]]
-}

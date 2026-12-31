@@ -14,7 +14,8 @@
     [[ "$output" == *"⏳"* ]]
 }
 
-@test "shlib::msg_statuspendingn omits newline" {
-    line_count=$(shlib::msg_statuspendingn "Waiting" | wc -l)
-    [[ "$line_count" -eq 0 ]]
+@test "shlib::msg_statuspending writes only to stdout" {
+    local out
+    out=$(shlib::msg_statuspending "Waiting" 2>/dev/null)
+    [[ -n "$out" ]]
 }

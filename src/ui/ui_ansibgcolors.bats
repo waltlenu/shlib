@@ -30,3 +30,16 @@
     [[ "$output" == *$'\033[40;97m'* ]]
     [[ "$output" == *$'\033[47;30m'* ]]
 }
+
+@test "shlib::ui_ansibgcolors code column has no literal escape text" {
+    run shlib::ui_ansibgcolors
+    [[ "$output" != *'\033['* ]]
+}
+
+@test "shlib::ui_ansibgcolors uses dark text on yellow and light text on blue" {
+    run shlib::ui_ansibgcolors
+    [[ "$output" == *$'\033[43;30m'* ]]
+    [[ "$output" == *$'\033[44;97m'* ]]
+    [[ "$output" == *$'\033[103;30m'* ]]
+    [[ "$output" == *$'\033[104;97m'* ]]
+}

@@ -1,7 +1,7 @@
 # @description Merge multiple associative arrays (later arrays override earlier)
 # @arg $1 string The name of the destination associative array (without $)
 # @arg $@ string Names of source associative arrays to merge (without $)
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   declare -A defaults
 #   defaults[host]="localhost"
@@ -16,12 +16,17 @@ shlib::kv_merge() {
     local -n _shlib_dest="$1"
     shift
 
-    _shlib_dest=()
+    # Merge into a temporary map first so dest may safely alias a source
+    local -A _shlib_merged=()
     local _shlib_src_name _shlib_key
     for _shlib_src_name in "$@"; do
         local -n _shlib_src="$_shlib_src_name"
         for _shlib_key in "${!_shlib_src[@]}"; do
-            _shlib_dest["$_shlib_key"]="${_shlib_src[$_shlib_key]}"
+            _shlib_merged["$_shlib_key"]="${_shlib_src[$_shlib_key]}"
         done
+    done
+    _shlib_dest=()
+    for _shlib_key in "${!_shlib_merged[@]}"; do
+        _shlib_dest["$_shlib_key"]="${_shlib_merged[$_shlib_key]}"
     done
 }

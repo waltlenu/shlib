@@ -1,7 +1,7 @@
 # @description Append one or more elements to an array
 # @arg $1 string The name of the array variable (without $)
 # @arg $@ string Elements to append
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   my_array=(a b)
 #   shlib::arr_append my_array c d

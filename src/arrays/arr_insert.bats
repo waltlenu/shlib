@@ -63,3 +63,18 @@
     [[ "${arr[1]}" == "" ]]
     [[ "${arr[2]}" == "b" ]]
 }
+
+@test "shlib::arr_insert rejects non-integer index" {
+    local -a arr=(a b c)
+    local status=0
+    shlib::arr_insert arr abc "X" || status=$?
+    [[ $status -eq 1 ]]
+    [[ ${#arr[@]} -eq 3 ]]
+}
+
+@test "shlib::arr_insert with leading-zero index" {
+    local -a arr=(a b c)
+    shlib::arr_insert arr 08 "X"
+    [[ ${#arr[@]} -eq 4 ]]
+    [[ "${arr[3]}" == "X" ]]
+}

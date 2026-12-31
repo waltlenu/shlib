@@ -14,7 +14,8 @@
     [[ "$output" == *"✔"* ]]
 }
 
-@test "shlib::msg_statusokn omits newline" {
-    line_count=$(shlib::msg_statusokn "Done" | wc -l)
-    [[ "$line_count" -eq 0 ]]
+@test "shlib::msg_statusok writes only to stdout" {
+    local out
+    out=$(shlib::msg_statusok "Done" 2>/dev/null)
+    [[ -n "$out" ]]
 }

@@ -62,3 +62,16 @@
     [[ "$status" -eq 0 ]]
     [[ "$output" == "2100" ]]
 }
+
+@test "shlib::time_fromunix ignores file with timestamp-like name in cwd" {
+    export TZ=UTC
+    local tmpdir
+    tmpdir=$(mktemp -d)
+    touch "$tmpdir/1704067200"
+    pushd "$tmpdir" >/dev/null
+    run shlib::time_fromunix 1704067200 "%Y-%m-%d"
+    popd >/dev/null
+    [[ "$status" -eq 0 ]]
+    [[ "$output" == "2024-01-01" ]]
+    rm -rf "$tmpdir"
+}

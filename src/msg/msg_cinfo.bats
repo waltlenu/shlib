@@ -13,11 +13,8 @@
     [[ "${output}" == *$'] \033[34minfo:\033[0m ' ]]
 }
 
-@test "shlib::msg_cinfon outputs colorized info with timestamp" {
-    run shlib::msg_cinfon "test message"
+@test "shlib::msg_cinfo with multiple arguments concatenates" {
+    run shlib::msg_cinfo "a" "b" "c"
     check_timestamp_prefix "$output"
-    [[ "${output}" == *$'] \033[34minfo:\033[0m test message' ]]
-    local lines
-    lines=$(shlib::msg_cinfon "test message" 2>&1 | wc -l)
-    [[ "$lines" -eq 0 ]]
+    [[ "${output}" == *$'] \033[34minfo:\033[0m a b c' ]]
 }

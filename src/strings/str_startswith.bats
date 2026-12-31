@@ -14,3 +14,9 @@
     bats_require_minimum_version "1.5.0"
     run ! shlib::str_startswith "hello world" "world"
 }
+
+@test "shlib::str_startswith treats glob characters in prefix literally" {
+    bats_require_minimum_version "1.5.0"
+    run ! shlib::str_startswith "abc" "a*"
+    shlib::str_startswith "*ab" "*"
+}

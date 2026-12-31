@@ -43,3 +43,13 @@
     [[ "${dest[new]}" == "value" ]]
     [[ -z "${dest[old]+exists}" ]]
 }
+
+@test "shlib::kv_copy onto itself is a no-op" {
+    declare -A kv
+    kv[host]="localhost"
+    kv[port]="8080"
+    shlib::kv_copy kv kv
+    [[ ${#kv[@]} -eq 2 ]]
+    [[ "${kv[host]}" == "localhost" ]]
+    [[ "${kv[port]}" == "8080" ]]
+}

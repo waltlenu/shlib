@@ -24,3 +24,8 @@
         fi
     done
 }
+
+@test "shlib::ui_ansifgcolors code column has no literal escape text" {
+    run shlib::ui_ansifgcolors
+    [[ "$output" != *'\033['* ]]
+}

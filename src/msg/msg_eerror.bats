@@ -13,11 +13,8 @@
     [[ "${output}" == *"] ❌️  " ]]
 }
 
-@test "shlib::msg_eerrorn outputs emoji error with timestamp to stderr" {
-    run shlib::msg_eerrorn "test message"
-    check_timestamp_prefix "$output"
-    [[ "${output}" == *"] ❌️  test message" ]]
-    local lines
-    lines=$(shlib::msg_eerrorn "test message" 2>&1 | wc -l)
-    [[ "$lines" -eq 0 ]]
+@test "shlib::msg_eerror writes only to stderr" {
+    local out
+    out=$(shlib::msg_eerror "test" 2>/dev/null)
+    [[ -z "$out" ]]
 }

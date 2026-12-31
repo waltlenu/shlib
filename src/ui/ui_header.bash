@@ -1,7 +1,7 @@
 # @description Print a bold header message to stdout (with newline)
 # @arg $@ string The header message to print
 # @stdout The message in bold followed by newline
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   shlib::ui_header "Section Title"
 shlib::ui_header() {

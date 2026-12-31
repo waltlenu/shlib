@@ -31,3 +31,15 @@
     run shlib::time_add 1000 0 days
     [[ "$output" == "1000" ]]
 }
+
+@test "shlib::time_add rejects non-integer input" {
+    run shlib::time_add 1000 abc days
+    [[ "$status" -eq 1 ]]
+    run shlib::time_add abc 1 days
+    [[ "$status" -eq 1 ]]
+}
+
+@test "shlib::time_add rejects missing arguments" {
+    run shlib::time_add 1000 1
+    [[ "$status" -eq 1 ]]
+}

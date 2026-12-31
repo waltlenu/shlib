@@ -23,3 +23,12 @@
     bats_require_minimum_version "1.5.0"
     run ! shlib::str_isempty "  hello  "
 }
+
+@test "shlib::str_isempty returns 1 for single character" {
+    bats_require_minimum_version "1.5.0"
+    run ! shlib::str_isempty "x"
+}
+
+@test "shlib::str_isempty returns 0 for newline only" {
+    shlib::str_isempty $'\n'
+}

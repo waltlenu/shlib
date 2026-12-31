@@ -1,6 +1,6 @@
 # @description Display the 256 color palette
 # @stdout The 256 color palette with standard colors, 216 colors, and grayscale
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   shlib::ui_ansi256palette
 shlib::ui_ansi256palette() {
@@ -23,6 +23,7 @@ shlib::ui_ansi256palette() {
     echo "Grayscale (232-255):"
     for i in {232..255}; do
         printf '\033[48;5;%sm %3s \033[0m' "$i" "$i"
+        [[ $(((i - 231) % 12)) -eq 0 ]] && echo
     done
     echo
 }

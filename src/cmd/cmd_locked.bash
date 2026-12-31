@@ -12,6 +12,11 @@
 #   shlib::cmd_locked /tmp/myapp 0 ./critical.sh    # fail immediately if locked
 #   shlib::cmd_locked /tmp/myapp -1 ./process.sh    # wait forever for lock
 shlib::cmd_locked() {
+    # Requires lockfile, timeout, and at least one command argument
+    if [[ $# -lt 3 ]]; then
+        return 1
+    fi
+
     local lockfile="$1"
     local timeout="$2"
     shift 2
@@ -35,14 +40,14 @@ shlib::cmd_locked() {
     local pidfile="${lockdir}/pid"
     local start_time elapsed exit_code lock_pid
 
-    start_time=$(date +%s)
+    start_time=$SECONDS
 
     # Try to acquire lock
     while true; do
         # mkdir is atomic on POSIX systems - portable locking mechanism
         if mkdir "$lockdir" 2>/dev/null; then
             # Got the lock, write our PID for stale detection
-            echo $$ >"$pidfile"
+            echo "$BASHPID" >"$pidfile"
 
             # Run command; capture the status in condition context so the
             # library's set -e cannot abort before the lock is released
@@ -60,7 +65,7 @@ shlib::cmd_locked() {
 
         # Check for stale lock (holding process no longer exists)
         if [[ -f "$pidfile" ]]; then
-            lock_pid=$(cat "$pidfile" 2>/dev/null)
+            lock_pid=$(cat "$pidfile" 2>/dev/null || true)
             if [[ -n "$lock_pid" ]] && ! kill -0 "$lock_pid" 2>/dev/null; then
                 # Stale lock, try to remove it and retry
                 rm -rf "$lockdir" 2>/dev/null
@@ -73,7 +78,7 @@ shlib::cmd_locked() {
             # Non-blocking mode, fail immediately
             return 1
         elif [[ $timeout -gt 0 ]]; then
-            elapsed=$(($(date +%s) - start_time))
+            elapsed=$((SECONDS - start_time))
             if [[ $elapsed -ge $timeout ]]; then
                 return 1
             fi

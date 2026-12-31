@@ -3,7 +3,7 @@
 # @arg $2 string The key to look up
 # @arg $3 string The default value if key not found
 # @stdout The value associated with the key, or default if not found
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
 # @example
 #   declare -A config
 #   shlib::kv_getdefault config "port" "8080"  # outputs: 8080

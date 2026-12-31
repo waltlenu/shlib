@@ -2,7 +2,8 @@
 # @arg $1 string The name of the array variable (without $)
 # @arg $2 int The index at which to insert
 # @arg $3 string The element to insert
-# @exitcode 0 Always succeeds
+# @exitcode 0 On success
+# @exitcode 1 Invalid index (non-integer)
 # @example
 #   my_array=(a b c d)
 #   shlib::arr_insert my_array 2 "X"
@@ -14,6 +15,17 @@ shlib::arr_insert() {
     local _shlib_element="$3"
     local -a _shlib_out=()
     local _shlib_len _shlib_idx
+
+    # Index must be an integer; negative values are clamped below.
+    # Normalize leading zeros so arithmetic never treats them as octal.
+    if ! [[ "$_shlib_index" =~ ^-?[0-9]+$ ]]; then
+        return 1
+    fi
+    local _shlib_neg=0
+    [[ "$_shlib_index" == -* ]] && _shlib_neg=1
+    _shlib_index="${_shlib_index#-}"
+    _shlib_index=$((10#$_shlib_index))
+    [[ $_shlib_neg -eq 1 ]] && _shlib_index=$((-_shlib_index))
 
     _shlib_len=${#_shlib_ref[@]}
 
