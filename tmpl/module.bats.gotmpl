@@ -4,12 +4,25 @@
 # Generated per-module Bats tests for src/{{ .module }}/ — do not edit.
 # Run all tests in parallel with: mise test
 
+# Skip the current test when the running bash is older than 4.
+# Modules that need bash 4+ features (e.g. associative arrays) define
+# module_setup() in a fragment to call this gate.
+require_bash4() {
+    if [[ "${BASH_VERSINFO[0]}" -lt 4 ]]; then
+        skip "requires bash 4+ (running bash ${BASH_VERSINFO[0]})"
+    fi
+}
+
 setup() {
     # Get the directory containing the test file (not the temp dir bats runs from)
     PROJECT_DIR="$(cd "$(dirname "${BATS_TEST_FILENAME}")" && pwd)"
     # Source the library
     # shellcheck source=shlib.bash
     source "${PROJECT_DIR}/../shlib.bash"
+    # Optional per-module gate, defined in a module fragment
+    if declare -F module_setup >/dev/null 2>&1; then
+        module_setup
+    fi
 }
 {{ range glob (printf "src/%s/*.bats" .module) }}
 #######################################

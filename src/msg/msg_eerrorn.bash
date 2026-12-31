@@ -1,6 +1,6 @@
-# @description Print an emoji error message to stderr (with newline)
+# @description Print an emoji error message to stderr (without newline)
 # @arg $@ string The error message to print
-# @stderr The message prefixed with ISO8601 timestamp and "❌️ " followed by newline
+# @stderr The message prefixed with ISO8601 timestamp and "❌️ "
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::msg_eerrorn "Something went wrong"
@@ -8,5 +8,5 @@
 shlib::msg_eerrorn() {
     local ts
     ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
-    echo "[$ts] ❌️  $*" >&2
+    echo -n "[$ts] ❌️  $*" >&2
 }

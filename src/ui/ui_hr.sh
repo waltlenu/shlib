@@ -1,3 +1,3 @@
 _header shlib::ui_hr
-_run shlib::ui_hrn
-_run shlib::ui_hrn "Telemetry" 40 "="
+_run shlib::ui_hr
+_run shlib::ui_hr "Telemetry" 40 "="

@@ -2,6 +2,9 @@
     run shlib::msg_cwarn "test message"
     check_timestamp_prefix "$output"
     [[ "${output}" == *$'] \033[33mwarning:\033[0m test message' ]]
+    local lines
+    lines=$(shlib::msg_cwarn "test message" 2>&1 | wc -l)
+    [[ "$lines" -eq 1 ]]
 }
 
 @test "shlib::msg_cwarn with empty message" {
@@ -14,4 +17,7 @@
     run shlib::msg_cwarnn "test message"
     check_timestamp_prefix "$output"
     [[ "${output}" == *$'] \033[33mwarning:\033[0m test message' ]]
+    local lines
+    lines=$(shlib::msg_cwarnn "test message" 2>&1 | wc -l)
+    [[ "$lines" -eq 0 ]]
 }

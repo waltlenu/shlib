@@ -1,7 +1,7 @@
 @test "shlib::cmd_retry captures stdout from successful attempt" {
     run shlib::cmd_retry 3 0 echo "success"
-    [ "$status" -eq 0 ]
-    [ "$output" = "success" ]
+    [[ "$status" -eq 0 ]]
+    [[ "$output" = "success" ]]
 }
 
 @test "shlib::cmd_retry fails after max attempts" {
@@ -24,7 +24,7 @@
 
 @test "shlib::cmd_retry succeeds on first attempt" {
     run shlib::cmd_retry 3 0 true
-    [ "$status" -eq 0 ]
+    [[ "$status" -eq 0 ]]
 }
 
 @test "shlib::cmd_retry succeeds on later attempt" {
@@ -38,9 +38,9 @@
         count=$(cat "'"$tmpfile"'")
         count=$((count + 1))
         echo "$count" > "'"$tmpfile"'"
-        [ "$count" -ge 3 ]
+        [[ "$count" -ge 3 ]]
     '
 
-    [ "$status" -eq 0 ]
+    [[ "$status" -eq 0 ]]
     rm -f "$tmpfile"
 }

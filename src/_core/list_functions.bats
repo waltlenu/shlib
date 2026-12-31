@@ -7,8 +7,10 @@
 
 @test "shlib::list_functions output is sorted" {
     run shlib::list_functions
-    first_line="${lines[0]}"
-    [[ "$first_line" == "shlib::arr_append" ]]
+    [[ ${#lines[@]} -gt 0 ]]
+    local sorted
+    sorted=$(printf '%s\n' "${lines[@]}" | sort)
+    [[ "$output" == "$sorted" ]]
 }
 
 @test "shlib::list_functions returns function names" {

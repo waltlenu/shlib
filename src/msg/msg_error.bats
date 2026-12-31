@@ -2,6 +2,9 @@
     run shlib::msg_error "test message"
     check_timestamp_prefix "$output"
     [[ "${output}" == *"] error: test message" ]]
+    local lines
+    lines=$(shlib::msg_error "test message" 2>&1 | wc -l)
+    [[ "$lines" -eq 1 ]]
 }
 
 @test "shlib::msg_error with empty message" {
@@ -26,4 +29,7 @@
     run shlib::msg_errorn "test message"
     check_timestamp_prefix "$output"
     [[ "${output}" == *"] error: test message" ]]
+    local lines
+    lines=$(shlib::msg_errorn "test message" 2>&1 | wc -l)
+    [[ "$lines" -eq 0 ]]
 }

@@ -1,43 +1,53 @@
+# All tests pin TZ=UTC: shlib::time_fromunix formats in local time, so
+# without pinning the expected values depend on the tester's timezone.
+
 @test "shlib::time_fromunix formats timestamp as date" {
+    export TZ=UTC
     run shlib::time_fromunix 1704067200 "%Y-%m-%d"
     [[ "$status" -eq 0 ]]
-    [[ "$output" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+    [[ "$output" == "2024-01-01" ]]
 }
 
 @test "shlib::time_fromunix handles epoch zero" {
+    export TZ=UTC
     run shlib::time_fromunix 0 "%Y"
     [[ "$status" -eq 0 ]]
     [[ "$output" == "1970" ]]
 }
 
 @test "shlib::time_fromunix handles full datetime format" {
+    export TZ=UTC
     run shlib::time_fromunix 1704067200 "%Y-%m-%d %H:%M:%S"
     [[ "$status" -eq 0 ]]
-    [[ "$output" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2}:[0-9]{2}$ ]]
+    [[ "$output" == "2024-01-01 00:00:00" ]]
 }
 
 @test "shlib::time_fromunix handles hour format" {
+    export TZ=UTC
     run shlib::time_fromunix 1704067200 "%H"
     [[ "$status" -eq 0 ]]
-    [[ "$output" =~ ^[0-9]{2}$ ]]
+    [[ "$output" == "00" ]]
 }
 
 @test "shlib::time_fromunix handles month name format" {
+    export TZ=UTC
     run shlib::time_fromunix 1704067200 "%B"
     [[ "$status" -eq 0 ]]
-    [[ -n "$output" ]]
+    [[ "$output" == "January" ]]
 }
 
 @test "shlib::time_fromunix handles negative timestamp" {
+    export TZ=UTC
     run shlib::time_fromunix -86400 "%Y"
     [[ "$status" -eq 0 ]]
     [[ "$output" == "1969" ]]
 }
 
 @test "shlib::time_fromunix handles weekday format" {
+    export TZ=UTC
     run shlib::time_fromunix 1704067200 "%A"
     [[ "$status" -eq 0 ]]
-    [[ -n "$output" ]]
+    [[ "$output" == "Monday" ]]
 }
 
 @test "shlib::time_fromunix returns error for invalid timestamp" {
@@ -46,6 +56,7 @@
 }
 
 @test "shlib::time_fromunix with very large future timestamp" {
+    export TZ=UTC
     # Year 2100: 4102444800
     run shlib::time_fromunix 4102444800 "%Y"
     [[ "$status" -eq 0 ]]

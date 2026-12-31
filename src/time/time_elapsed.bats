@@ -15,19 +15,22 @@
 }
 
 @test "shlib::time_elapsed with future timestamp long format" {
-    local start
+    local start re
     start=$(($(shlib::time_now) + 90))
+    # Allow clock drift between the two reads: -90s plus a second or two
+    re='^-1 minute, [23][0-9] seconds$'
     run shlib::time_elapsed "$start" long
     [[ "$status" -eq 0 ]]
-    [[ "$output" == "-1 minute, 30 seconds" ]]
+    [[ "$output" =~ $re ]]
 }
 
 @test "shlib::time_elapsed with future timestamp shows negative" {
-    local start
+    local start re
     start=$(($(shlib::time_now) + 90))
+    re='^-1m [23][0-9]s$'
     run shlib::time_elapsed "$start"
     [[ "$status" -eq 0 ]]
-    [[ "$output" == "-1m 30s" ]]
+    [[ "$output" =~ $re ]]
 }
 
 @test "shlib::time_elapsed with long format" {
@@ -39,9 +42,11 @@
 }
 
 @test "shlib::time_elapsed with past timestamp" {
-    local start
+    local start re
     start=$(($(shlib::time_now) - 3661))
+    # Allow clock drift between the two reads: 3661s plus a second or two
+    re='^1h 1m [0-9]+s$'
     run shlib::time_elapsed "$start"
     [[ "$status" -eq 0 ]]
-    [[ "$output" == "1h 1m 1s" ]]
+    [[ "$output" =~ $re ]]
 }

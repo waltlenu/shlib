@@ -35,7 +35,7 @@ setup() {
 }
 
 @test "SHLIB_LOADED is readonly" {
-    run bash -c 'source shlib.bash; SHLIB_LOADED=0 2>&1'
+    run bash -c "source '${PROJECT_DIR}/../shlib.bash'; SHLIB_LOADED=0"
     [[ "$status" -ne 0 || "$output" == *"readonly"* ]]
 }
 
@@ -44,7 +44,7 @@ setup() {
 }
 
 @test "SHLIB_VERSION is readonly" {
-    run bash -c 'source shlib.bash; SHLIB_VERSION=0 2>&1'
+    run bash -c "source '${PROJECT_DIR}/../shlib.bash'; SHLIB_VERSION=0"
     [[ "$status" -ne 0 || "$output" == *"readonly"* ]]
 }
 

@@ -1,8 +1,8 @@
 @test "shlib::cmd_locked captures stdout" {
     lockfile=$(mktemp -u)
     run shlib::cmd_locked "$lockfile" 0 echo "locked output"
-    [ "$status" -eq 0 ]
-    [ "$output" = "locked output" ]
+    [[ "$status" -eq 0 ]]
+    [[ "$output" = "locked output" ]]
 }
 
 @test "shlib::cmd_locked detects and removes stale lock" {
@@ -14,7 +14,7 @@
 
     # Should succeed by detecting stale lock
     run shlib::cmd_locked "$lockfile" 0 true
-    [ "$status" -eq 0 ]
+    [[ "$status" -eq 0 ]]
 }
 
 @test "shlib::cmd_locked fails with empty lockfile path" {
@@ -52,23 +52,23 @@
 @test "shlib::cmd_locked releases lock after command failure" {
     lockfile=$(mktemp -u)
     run shlib::cmd_locked "$lockfile" 0 false
-    [ "$status" -eq 1 ]
+    [[ "$status" -eq 1 ]]
     # Lock should be released even though command failed
-    [ ! -d "${lockfile}.lock" ]
+    [[ ! -d "${lockfile}.lock" ]]
 }
 
 @test "shlib::cmd_locked returns command exit code" {
     lockfile=$(mktemp -u)
     run shlib::cmd_locked "$lockfile" 0 bash -c 'exit 42'
-    [ "$status" -eq 42 ]
+    [[ "$status" -eq 42 ]]
 }
 
 @test "shlib::cmd_locked runs command with lock" {
     lockfile=$(mktemp -u)
     run shlib::cmd_locked "$lockfile" 0 true
-    [ "$status" -eq 0 ]
+    [[ "$status" -eq 0 ]]
     # Lock should be released
-    [ ! -d "${lockfile}.lock" ]
+    [[ ! -d "${lockfile}.lock" ]]
 }
 
 @test "shlib::cmd_locked times out when lock held too long" {
@@ -99,7 +99,7 @@
 
     # Should succeed after lock is released (within 5s timeout)
     run shlib::cmd_locked "$lockfile" 5 true
-    [ "$status" -eq 0 ]
+    [[ "$status" -eq 0 ]]
 }
 
 @test "shlib::cmd_locked with infinite wait (-1) acquires lock" {
@@ -115,5 +115,5 @@
 
     # Should wait and succeed
     run shlib::cmd_locked "$lockfile" -1 true
-    [ "$status" -eq 0 ]
+    [[ "$status" -eq 0 ]]
 }

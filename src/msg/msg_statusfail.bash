@@ -1,9 +1,10 @@
-# @description Print a failure status indicator (without newline)
+# @description Print a failure status indicator (with newline)
 # @arg $@ string The message to print
-# @stdout Red X followed by message
+# @stdout Red X followed by message and newline
 # @exitcode 0 Always succeeds
 # @example
 #   shlib::msg_statusfail "Task failed"
 shlib::msg_statusfail() {
-    printf '\033[31m✖\033[0m  %s' "$*"
+    shlib::msg_statusfailn "$@"
+    echo
 }

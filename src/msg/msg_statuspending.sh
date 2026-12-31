@@ -1,2 +1,2 @@
 _header shlib::msg_statuspending
-_run shlib::msg_statuspendingn "Awaiting dark frames..."
+_run shlib::msg_statuspending "Awaiting dark frames..."

@@ -1,51 +1,14 @@
-@test "shlib::time_add adds days" {
-    run shlib::time_add 1000 1 days
-    [[ "$output" == "87400" ]]
-}
-
-@test "shlib::time_add adds hours" {
-    run shlib::time_add 1000 1 hours
-    [[ "$output" == "4600" ]]
-}
-
-@test "shlib::time_add adds minutes" {
-    run shlib::time_add 1000 1 minutes
-    [[ "$output" == "1060" ]]
-}
-
-@test "shlib::time_add adds seconds" {
-    run shlib::time_add 1000 60 seconds
-    [[ "$output" == "1060" ]]
-}
-
-@test "shlib::time_add adds weeks" {
-    run shlib::time_add 1000 1 weeks
-    [[ "$output" == "605800" ]]
-}
-
-@test "shlib::time_add handles singular unit: day" {
-    run shlib::time_add 1000 1 day
-    [[ "$output" == "87400" ]]
-}
-
-@test "shlib::time_add handles singular unit: hour" {
-    run shlib::time_add 1000 1 hour
-    [[ "$output" == "4600" ]]
-}
-
-@test "shlib::time_add handles singular unit: minute" {
-    run shlib::time_add 1000 1 minute
-    [[ "$output" == "1060" ]]
-}
-
-@test "shlib::time_add handles singular unit: second" {
-    run shlib::time_add 1000 60 second
-    [[ "$output" == "1060" ]]
-}
-
-@test "shlib::time_add handles singular unit: week" {
-    run shlib::time_add 1000 1 week
-    [[ "$output" == "605800" ]]
+@test "shlib::time_add handles all units singular and plural" {
+    local -a units=(day days hour hours minute minutes second seconds week weeks)
+    local -a want=(87400 87400 4600 4600 1060 1060 1001 1001 605800 605800)
+    local i output
+    for ((i = 0; i < ${#units[@]}; i++)); do
+        output=$(shlib::time_add 1000 1 "${units[$i]}")
+        if [[ "$output" != "${want[$i]}" ]]; then
+            printf 'time_add 1000 1 %s: expected %s, got %s\n' "${units[$i]}" "${want[$i]}" "$output" >&2
+            return 1
+        fi
+    done
 }
 
 @test "shlib::time_add subtracts with negative amount" {

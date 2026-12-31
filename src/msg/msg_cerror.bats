@@ -7,6 +7,9 @@ check_timestamp_prefix() {
     run shlib::msg_cerror "test message"
     check_timestamp_prefix "$output"
     [[ "${output}" == *$'] \033[31merror:\033[0m test message' ]]
+    local lines
+    lines=$(shlib::msg_cerror "test message" 2>&1 | wc -l)
+    [[ "$lines" -eq 1 ]]
 }
 
 @test "shlib::msg_cerror with empty message" {
@@ -19,4 +22,7 @@ check_timestamp_prefix() {
     run shlib::msg_cerrorn "test message"
     check_timestamp_prefix "$output"
     [[ "${output}" == *$'] \033[31merror:\033[0m test message' ]]
+    local lines
+    lines=$(shlib::msg_cerrorn "test message" 2>&1 | wc -l)
+    [[ "$lines" -eq 0 ]]
 }

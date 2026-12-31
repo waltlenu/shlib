@@ -1,14 +1,13 @@
 @test "shlib::time_now and time_nowiso return consistent timestamps" {
-    local unix_ts iso_ts
-    unix_ts=$(shlib::time_now)
-    iso_ts=$(shlib::time_nowiso)
-    # Both should be from the same second (or very close)
-    [[ -n "$unix_ts" ]]
-    [[ -n "$iso_ts" ]]
-    # ISO format should contain current year
-    local year
-    year=$(date +%Y)
-    [[ "$iso_ts" == "$year"* ]]
+    export TZ=UTC
+    local t1 t2 iso e1 e2
+    t1=$(shlib::time_now)
+    iso=$(shlib::time_nowiso)
+    t2=$(shlib::time_now)
+    # Bracket the ISO read: it must match one of the surrounding seconds
+    e1=$(shlib::time_fromunix "$t1" "%Y-%m-%dT%H:%M:%S")
+    e2=$(shlib::time_fromunix "$t2" "%Y-%m-%dT%H:%M:%S")
+    [[ "${iso%Z}" == "$e1" || "${iso%Z}" == "$e2" ]]
 }
 
 @test "shlib::time_nowiso ignores invalid argument and returns UTC" {

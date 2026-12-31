@@ -7,8 +7,10 @@
 
 @test "shlib::list_variables output is sorted" {
     run shlib::list_variables
-    first_line="${lines[0]}"
-    [[ "$first_line" == "SHLIB_ANSI_BGCODES" ]]
+    [[ ${#lines[@]} -gt 0 ]]
+    local sorted
+    sorted=$(printf '%s\n' "${lines[@]}" | sort)
+    [[ "$output" == "$sorted" ]]
 }
 
 @test "shlib::list_variables returns variable names" {

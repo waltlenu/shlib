@@ -19,11 +19,11 @@ source "${SCRIPT_DIR}/shlib.bash"
 
 shlib::ui_banner "shlib" "" "gay"
 
-shlib::ui_headern "shlib Examples"
+shlib::ui_header "shlib Examples"
 echo
 
 # Example helpers
-_header() { shlib::ui_headern "${1#shlib::}"; }
+_header() { shlib::ui_header "${1#shlib::}"; }
 _run() {
     echo "> $*"
     "$@"

@@ -35,3 +35,23 @@
     run shlib::ui_spinner "Testing" bash -c 'echo stderr_output >&2; exit 0'
     [[ "$status" -eq 0 ]]
 }
+
+@test "shlib::ui_spinner hides and restores cursor on success" {
+    run shlib::ui_spinner "Testing" sleep 0.2
+    [[ "$status" -eq 0 ]]
+    [[ "$output" == *$'\033[?25l'* ]]
+    [[ "$output" == *$'\033[?25h'* ]]
+    [[ "$output" == *"Testing"* ]]
+}
+
+@test "shlib::ui_spinner restores cursor on failure" {
+    run shlib::ui_spinner "Testing" false
+    [[ "$status" -eq 1 ]]
+    [[ "$output" == *$'\033[?25h'* ]]
+}
+
+@test "shlib::ui_spinner preserves command stdout" {
+    run shlib::ui_spinner "Testing" echo hello
+    [[ "$status" -eq 0 ]]
+    [[ "$output" == *"hello"* ]]
+}

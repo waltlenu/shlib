@@ -2,6 +2,9 @@
     run shlib::ui_hr
     [[ "$status" -eq 0 ]]
     [[ "$output" == *"─"* ]]
+    local lines
+    lines=$(shlib::ui_hr "" | wc -l)
+    [[ "$lines" -eq 1 ]]
 }
 
 @test "shlib::ui_hr draws rule with label" {
@@ -49,7 +52,7 @@
     [[ "${output}" == "--" ]]
 }
 
-@test "shlib::ui_hrn adds newline" {
+@test "shlib::ui_hrn omits newline" {
     line_count=$(shlib::ui_hrn "" 5 "-" | wc -l)
-    [[ "$line_count" -eq 1 ]]
+    [[ "$line_count" -eq 0 ]]
 }

@@ -3,6 +3,9 @@
     [[ "$status" -eq 0 ]]
     [[ "$output" == *"✖"* ]]
     [[ "$output" == *"Error"* ]]
+    local lines
+    lines=$(shlib::msg_statusfail "Error" 2>&1 | wc -l)
+    [[ "$lines" -eq 1 ]]
 }
 
 @test "shlib::msg_statusfail with empty message" {
@@ -11,7 +14,7 @@
     [[ "$output" == *"✖"* ]]
 }
 
-@test "shlib::msg_statusfailn adds newline" {
+@test "shlib::msg_statusfailn omits newline" {
     line_count=$(shlib::msg_statusfailn "Error" | wc -l)
-    [[ "$line_count" -eq 1 ]]
+    [[ "$line_count" -eq 0 ]]
 }

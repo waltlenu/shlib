@@ -1,8 +1,10 @@
 @test "shlib::time_today matches current date" {
+    local before after
+    before=$(date +%Y-%m-%d)
     run shlib::time_today
-    local expected
-    expected=$(date +%Y-%m-%d)
-    [[ "$output" == "$expected" ]]
+    after=$(date +%Y-%m-%d)
+    # Bracket the clock read so a midnight rollover cannot flake the test
+    [[ "$output" == "$before" || "$output" == "$after" ]]
 }
 
 @test "shlib::time_today returns YYYY-MM-DD format" {

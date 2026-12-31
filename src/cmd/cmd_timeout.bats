@@ -1,7 +1,7 @@
 @test "shlib::cmd_timeout captures stdout" {
     run shlib::cmd_timeout 5 echo "hello"
-    [ "$status" -eq 0 ]
-    [ "$output" = "hello" ]
+    [[ "$status" -eq 0 ]]
+    [[ "$output" = "hello" ]]
 }
 
 @test "shlib::cmd_timeout captured output returns before timeout" {
@@ -9,11 +9,11 @@
     start=$(date +%s)
     run shlib::cmd_timeout 5 echo "hello"
     end=$(date +%s)
-    [ "$status" -eq 0 ]
-    [ "$output" = "hello" ]
+    [[ "$status" -eq 0 ]]
+    [[ "$output" = "hello" ]]
     # Without the watchdog fd redirect, the orphaned sleep holds the output
     # pipe open and this takes the full 5s timeout
-    [ $((end - start)) -lt 3 ]
+    [[ $((end - start)) -lt 3 ]]
 }
 
 @test "shlib::cmd_timeout fails with invalid timeout" {
@@ -25,20 +25,20 @@
 
 @test "shlib::cmd_timeout returns 124 when command times out" {
     run shlib::cmd_timeout 1 sleep 10
-    [ "$status" -eq 124 ]
+    [[ "$status" -eq 124 ]]
 }
 
 @test "shlib::cmd_timeout returns command exit code on failure" {
     run shlib::cmd_timeout 5 bash -c 'exit 42'
-    [ "$status" -eq 42 ]
+    [[ "$status" -eq 42 ]]
 }
 
 @test "shlib::cmd_timeout returns command exit code on success" {
     run shlib::cmd_timeout 5 bash -c 'exit 0'
-    [ "$status" -eq 0 ]
+    [[ "$status" -eq 0 ]]
 }
 
 @test "shlib::cmd_timeout runs command that completes before timeout" {
     run shlib::cmd_timeout 5 true
-    [ "$status" -eq 0 ]
+    [[ "$status" -eq 0 ]]
 }
