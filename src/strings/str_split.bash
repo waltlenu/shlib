@@ -7,38 +7,37 @@
 #   shlib::str_split result "a,b,c" ","
 #   # result is now (a b c)
 shlib::str_split() {
-    local arr_name="$1"
-    local str="$2"
-    local sep="${3- }"
+    local -n _shlib_ref="$1"
+    local _shlib_str="$2"
+    local _shlib_sep="${3- }"
 
     # Initialize array as empty
-    eval "$arr_name=()"
+    _shlib_ref=()
 
     # Handle empty string
-    [[ -z "$str" ]] && return 0
+    [[ -z "$_shlib_str" ]] && return 0
 
     # Handle empty separator - split into characters
-    if [[ -z "$sep" ]]; then
-        local i
-        for ((i = 0; i < ${#str}; i++)); do
-            eval "$arr_name+=(\"\${str:\$i:1}\")"
+    if [[ -z "$_shlib_sep" ]]; then
+        local _shlib_i
+        for ((_shlib_i = 0; _shlib_i < ${#_shlib_str}; _shlib_i++)); do
+            _shlib_ref+=("${_shlib_str:_shlib_i:1}")
         done
         return 0
     fi
 
     # Split string by separator
-    local remaining="$str"
-    local part
+    local _shlib_remaining="$_shlib_str"
+    local _shlib_part
 
     while true; do
-        if [[ "$remaining" == *"$sep"* ]]; then
-            # shellcheck disable=SC2034
-            part="${remaining%%"$sep"*}"
-            eval "$arr_name+=(\"\$part\")"
-            remaining="${remaining#*"$sep"}"
+        if [[ "$_shlib_remaining" == *"$_shlib_sep"* ]]; then
+            _shlib_part="${_shlib_remaining%%"$_shlib_sep"*}"
+            _shlib_ref+=("$_shlib_part")
+            _shlib_remaining="${_shlib_remaining#*"$_shlib_sep"}"
         else
             # Last part (or only part if no separator found)
-            eval "$arr_name+=(\"\$remaining\")"
+            _shlib_ref+=("$_shlib_remaining")
             break
         fi
     done

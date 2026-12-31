@@ -7,6 +7,6 @@
 #   config[port]="8080"
 #   shlib::kv_clear config
 shlib::kv_clear() {
-    local arr_name="$1"
-    eval "$arr_name=()"
+    local -n _shlib_ref="$1"
+    _shlib_ref=()
 }

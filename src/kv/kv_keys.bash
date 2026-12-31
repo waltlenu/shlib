@@ -9,7 +9,7 @@
 #   shlib::kv_keys keys config
 #   # keys is now an array of: host port (order may vary)
 shlib::kv_keys() {
-    local dest_name="$1"
-    local arr_name="$2"
-    eval "$dest_name=(\"\${!$arr_name[@]}\")"
+    local -n _shlib_dest="$1"
+    local -n _shlib_src="$2"
+    _shlib_dest=("${!_shlib_src[@]}")
 }

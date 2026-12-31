@@ -8,16 +8,12 @@
 #   declare -A copy
 #   shlib::kv_copy copy original
 shlib::kv_copy() {
-    local dest_name="$1"
-    local src_name="$2"
-    local -a keys
-    local key
+    local -n _shlib_dest="$1"
+    local -n _shlib_src="$2"
+    local _shlib_key
 
-    eval "$dest_name=()"
-    eval "keys=(\"\${!$src_name[@]}\")"
-    for key in "${keys[@]}"; do
-        local value
-        eval "value=\"\${$src_name[\"\$key\"]}\""
-        eval "$dest_name[\"\$key\"]=\"\$value\""
+    _shlib_dest=()
+    for _shlib_key in "${!_shlib_src[@]}"; do
+        _shlib_dest["$_shlib_key"]="${_shlib_src[$_shlib_key]}"
     done
 }

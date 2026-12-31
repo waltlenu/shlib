@@ -21,12 +21,6 @@ Timezone offset formatting in all
 functions and in
 .BR time_nowiso .
 .TP
-.B tr
-Case conversion in
-.BR str_toupper
-and
-.BR str_tolower .
-.TP
 .B sort
 Sorting in
 .BR arr_sort ,

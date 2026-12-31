@@ -8,16 +8,11 @@
 #   config[host]="localhost"
 #   shlib::kv_hasvalue config "localhost" && echo "found"
 shlib::kv_hasvalue() {
-    local arr_name="$1"
-    local search_value="$2"
-    local -a keys
-    local key
-
-    eval "keys=(\"\${!$arr_name[@]}\")"
-    for key in "${keys[@]}"; do
-        local value
-        eval "value=\"\${$arr_name[\"\$key\"]}\""
-        if [[ "$value" == "$search_value" ]]; then
+    local -n _shlib_ref="$1"
+    local _shlib_search_value="$2"
+    local _shlib_key
+    for _shlib_key in "${!_shlib_ref[@]}"; do
+        if [[ "${_shlib_ref[$_shlib_key]}" == "$_shlib_search_value" ]]; then
             return 0
         fi
     done

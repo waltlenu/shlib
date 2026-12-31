@@ -7,8 +7,8 @@
 #   shlib::arr_delete my_array 1
 #   # my_array is now (a c d)
 shlib::arr_delete() {
-    local arr_name="$1"
-    local index="$2"
-    eval "unset '$arr_name[$index]'"
-    eval "$arr_name=(\"\${$arr_name[@]}\")"
+    local -n _shlib_ref="$1"
+    local _shlib_index="$2"
+    unset "_shlib_ref[$_shlib_index]"
+    _shlib_ref=("${_shlib_ref[@]}")
 }

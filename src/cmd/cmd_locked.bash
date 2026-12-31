@@ -44,14 +44,18 @@ shlib::cmd_locked() {
             # Got the lock, write our PID for stale detection
             echo $$ >"$pidfile"
 
-            # Run command
-            "$@"
-            exit_code=$?
+            # Run command; capture the status in condition context so the
+            # library's set -e cannot abort before the lock is released
+            if "$@"; then
+                exit_code=0
+            else
+                exit_code=$?
+            fi
 
             # Release lock
             rm -rf "$lockdir"
 
-            return $exit_code
+            return "$exit_code"
         fi
 
         # Check for stale lock (holding process no longer exists)

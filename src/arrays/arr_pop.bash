@@ -6,9 +6,8 @@
 #   shlib::arr_pop my_array
 #   # my_array is now (a b c)
 shlib::arr_pop() {
-    local arr_name="$1"
-    local len
-    eval "len=\${#$arr_name[@]}"
-    [[ $len -eq 0 ]] && return 0
-    eval "unset '$arr_name[$((len - 1))]'"
+    local -n _shlib_ref="$1"
+    local _shlib_len=${#_shlib_ref[@]}
+    [[ $_shlib_len -eq 0 ]] && return 0
+    unset "_shlib_ref[$((_shlib_len - 1))]"
 }

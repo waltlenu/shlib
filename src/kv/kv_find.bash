@@ -11,19 +11,15 @@
 #   shlib::kv_find admins roles "admin"
 #   # admins is now: alice carol
 shlib::kv_find() {
-    local dest_name="$1"
-    local arr_name="$2"
-    local search_value="$3"
-    local -a keys
-    local key
+    local -n _shlib_dest="$1"
+    local -n _shlib_src="$2"
+    local _shlib_search_value="$3"
+    local _shlib_key
 
-    eval "$dest_name=()"
-    eval "keys=(\"\${!$arr_name[@]}\")"
-    for key in "${keys[@]}"; do
-        local value
-        eval "value=\"\${$arr_name[\"\$key\"]}\""
-        if [[ "$value" == "$search_value" ]]; then
-            eval "$dest_name+=(\"\$key\")"
+    _shlib_dest=()
+    for _shlib_key in "${!_shlib_src[@]}"; do
+        if [[ "${_shlib_src[$_shlib_key]}" == "$_shlib_search_value" ]]; then
+            _shlib_dest+=("$_shlib_key")
         fi
     done
 }

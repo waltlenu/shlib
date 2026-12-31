@@ -7,11 +7,7 @@
 #   shlib::arr_append my_array c d
 #   # my_array is now (a b c d)
 shlib::arr_append() {
-    local arr_name="$1"
+    local -n _shlib_ref="$1"
     shift
-    local elem
-
-    for elem in "$@"; do
-        eval "$arr_name+=(\"\$elem\")"
-    done
+    _shlib_ref+=("$@")
 }

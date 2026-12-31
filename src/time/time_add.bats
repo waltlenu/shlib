@@ -16,9 +16,10 @@
     [[ "$output" == "-2600" ]]
 }
 
-@test "shlib::time_add unknown unit defaults to seconds" {
+@test "shlib::time_add unknown unit fails" {
     run shlib::time_add 1000 60 unknown
-    [[ "$output" == "1060" ]]
+    [[ "$status" -eq 1 ]]
+    [[ "$output" == *"unknown unit"* ]]
 }
 
 @test "shlib::time_add with large amounts" {

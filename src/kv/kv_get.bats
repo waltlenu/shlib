@@ -60,3 +60,11 @@
     run shlib::kv_get kv "123"
     [[ "${output}" == "numeric value" ]]
 }
+
+@test "shlib::kv_get works when the map is named key" {
+    declare -A key=()
+    key[host]="localhost"
+    run shlib::kv_get key host
+    [[ "${status}" -eq 0 ]]
+    [[ "${output}" == "localhost" ]]
+}

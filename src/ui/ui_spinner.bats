@@ -55,3 +55,11 @@
     [[ "$status" -eq 0 ]]
     [[ "$output" == *"hello"* ]]
 }
+
+@test "shlib::ui_spinner restores cursor under set -e on failure" {
+    # Plain command call in a strict-mode shell: bats `run` would suppress
+    # set -e and hide this bug
+    run bash -c "source '${PROJECT_DIR}/../shlib.bash'; shlib::ui_spinner 'Testing' false"
+    [[ "$status" -eq 1 ]]
+    [[ "$output" == *$'\033[?25h'* ]]
+}

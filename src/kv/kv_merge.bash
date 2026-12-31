@@ -12,19 +12,15 @@
 #   shlib::kv_merge result defaults overrides
 #   # result is now: host=localhost port=8080
 shlib::kv_merge() {
-    local dest_name="$1"
+    local -n _shlib_dest="$1"
     shift
 
-    eval "$dest_name=()"
-    local src_name
-    for src_name in "$@"; do
-        local -a keys
-        local key
-        eval "keys=(\"\${!$src_name[@]}\")"
-        for key in "${keys[@]}"; do
-            local value
-            eval "value=\"\${$src_name[\"\$key\"]}\""
-            eval "$dest_name[\"\$key\"]=\"\$value\""
+    _shlib_dest=()
+    local _shlib_src_name _shlib_key
+    for _shlib_src_name in "$@"; do
+        local -n _shlib_src="$_shlib_src_name"
+        for _shlib_key in "${!_shlib_src[@]}"; do
+            _shlib_dest["$_shlib_key"]="${_shlib_src[$_shlib_key]}"
         done
     done
 }

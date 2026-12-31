@@ -9,17 +9,15 @@
 #   shlib::arr_merge result arr1 arr2 arr3
 #   # result is now (a b c d e f)
 shlib::arr_merge() {
-    local dest_name="$1"
+    local -n _shlib_dest="$1"
     shift
 
     # Initialize destination as empty
-    eval "$dest_name=()"
+    _shlib_dest=()
 
-    local src_name len idx
-    for src_name in "$@"; do
-        eval "len=\${#$src_name[@]}"
-        for ((idx = 0; idx < len; idx++)); do
-            eval "$dest_name+=(\"\${$src_name[$idx]}\")"
-        done
+    local _shlib_src_name
+    for _shlib_src_name in "$@"; do
+        local -n _shlib_src="$_shlib_src_name"
+        _shlib_dest+=("${_shlib_src[@]}")
     done
 }

@@ -7,8 +7,8 @@
 #   declare -A config
 #   shlib::kv_set config "host" "localhost"
 shlib::kv_set() {
-    local arr_name="$1"
-    local key="$2"
-    local value="$3"
-    eval "$arr_name[\"\$key\"]=\"\$value\""
+    local -n _shlib_ref="$1"
+    local _shlib_key="$2"
+    local _shlib_value="$3"
+    _shlib_ref["$_shlib_key"]="$_shlib_value"
 }

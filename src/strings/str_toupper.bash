@@ -5,5 +5,6 @@
 # @example
 #   shlib::str_toupper "hello"
 shlib::str_toupper() {
-    echo "$1" | tr '[:lower:]' '[:upper:]'
+    local _shlib_str="$1"
+    printf '%s\n' "${_shlib_str^^}"
 }

@@ -8,9 +8,7 @@
 #   config[host]="localhost"
 #   shlib::kv_exists config "host" && echo "exists"
 shlib::kv_exists() {
-    local arr_name="$1"
-    local key="$2"
-    local exists
-    eval "exists=\${$arr_name[\"\$key\"]+exists}"
-    [[ -n "$exists" ]]
+    local -n _shlib_ref="$1"
+    local _shlib_key="$2"
+    [[ -n "${_shlib_ref[$_shlib_key]+exists}" ]]
 }

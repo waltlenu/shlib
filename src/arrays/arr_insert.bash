@@ -8,28 +8,28 @@
 #   shlib::arr_insert my_array 2 "X"
 #   # my_array is now (a b X c d)
 shlib::arr_insert() {
-    local arr_name="$1"
-    local index="$2"
-    local element="$3"
-    local -a result=()
-    local len idx
+    local -n _shlib_ref="$1"
+    local _shlib_index="$2"
+    local _shlib_element="$3"
+    local -a _shlib_out=()
+    local _shlib_len _shlib_idx
 
-    eval "len=\${#$arr_name[@]}"
+    _shlib_len=${#_shlib_ref[@]}
 
     # Clamp index to valid range
-    [[ $index -lt 0 ]] && index=0
-    [[ $index -gt $len ]] && index=$len
+    [[ $_shlib_index -lt 0 ]] && _shlib_index=0
+    [[ $_shlib_index -gt $_shlib_len ]] && _shlib_index=$_shlib_len
 
     # Build new array with element inserted
-    for ((idx = 0; idx < index; idx++)); do
-        eval "result+=(\"\${$arr_name[$idx]}\")"
+    for ((_shlib_idx = 0; _shlib_idx < _shlib_index; _shlib_idx++)); do
+        _shlib_out+=("${_shlib_ref[_shlib_idx]}")
     done
 
-    result+=("$element")
+    _shlib_out+=("$_shlib_element")
 
-    for ((idx = index; idx < len; idx++)); do
-        eval "result+=(\"\${$arr_name[$idx]}\")"
+    for ((_shlib_idx = _shlib_index; _shlib_idx < _shlib_len; _shlib_idx++)); do
+        _shlib_out+=("${_shlib_ref[_shlib_idx]}")
     done
 
-    eval "$arr_name=(\"\${result[@]}\")"
+    _shlib_ref=("${_shlib_out[@]}")
 }

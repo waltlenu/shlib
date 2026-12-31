@@ -31,14 +31,20 @@ shlib::cmd_timeout() {
     ) </dev/null >/dev/null 2>&1 &
     local watchdog_pid=$!
 
-    # Wait for command to complete
-    local exit_code
-    wait "$cmd_pid" 2>/dev/null
-    exit_code=$?
+    # Wait for command to complete; capture the status in condition
+    # context so the library's set -e cannot abort before cleanup
+    local exit_code=0
+    if wait "$cmd_pid" 2>/dev/null; then
+        exit_code=0
+    else
+        exit_code=$?
+    fi
 
     # Kill the watchdog if command finished first
-    kill -0 "$watchdog_pid" 2>/dev/null && kill "$watchdog_pid" 2>/dev/null
-    wait "$watchdog_pid" 2>/dev/null
+    if kill -0 "$watchdog_pid" 2>/dev/null; then
+        kill "$watchdog_pid" 2>/dev/null
+    fi
+    wait "$watchdog_pid" 2>/dev/null || true
 
     # Check if command was killed by timeout (SIGTERM = 143, or we check if it was killed)
     if [[ $exit_code -eq 143 ]] || [[ $exit_code -eq 137 ]]; then

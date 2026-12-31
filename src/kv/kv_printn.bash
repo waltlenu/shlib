@@ -12,15 +12,10 @@
 #   # host=localhost
 #   # port=8080
 shlib::kv_printn() {
-    local arr_name="$1"
-    local kv_sep="${2:-=}"
-    local -a keys
-    local key
-
-    eval "keys=(\"\${!$arr_name[@]}\")"
-    for key in "${keys[@]}"; do
-        local value
-        eval "value=\"\${$arr_name[\"\$key\"]}\""
-        echo "${key}${kv_sep}${value}"
+    local -n _shlib_ref="$1"
+    local _shlib_kv_sep="${2:-=}"
+    local _shlib_key
+    for _shlib_key in "${!_shlib_ref[@]}"; do
+        printf '%s%s%s\n' "$_shlib_key" "$_shlib_kv_sep" "${_shlib_ref[$_shlib_key]}"
     done
 }

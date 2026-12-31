@@ -26,3 +26,25 @@
     shlib::arr_sort arr
     [[ ${#arr[@]} -eq 0 ]]
 }
+
+@test "shlib::arr_sort preserves empty elements" {
+    local -a arr=("b" "" "a")
+    shlib::arr_sort arr
+    [[ ${#arr[@]} -eq 3 ]]
+    [[ "${arr[0]}" == "" ]]
+    [[ "${arr[1]}" == "a" ]]
+    [[ "${arr[2]}" == "b" ]]
+}
+
+@test "shlib::arr_sort does not glob-expand elements" {
+    local -a arr=("a*b" "x")
+    local tmpdir
+    tmpdir=$(mktemp -d)
+    touch "$tmpdir/axb"
+    pushd "$tmpdir" >/dev/null
+    shlib::arr_sort arr
+    popd >/dev/null
+    [[ ${#arr[@]} -eq 2 ]]
+    [[ " ${arr[*]} " == *"a*b"* ]]
+    rm -rf "$tmpdir"
+}

@@ -117,3 +117,12 @@
     run shlib::cmd_locked "$lockfile" -1 true
     [[ "$status" -eq 0 ]]
 }
+
+@test "shlib::cmd_locked releases lock under set -e when command fails" {
+    lockfile=$(mktemp -u)
+    # Plain command call in a strict-mode shell: bats `run` would suppress
+    # set -e and hide this bug
+    run bash -c "source '${PROJECT_DIR}/../shlib.bash'; shlib::cmd_locked '$lockfile' 0 bash -c 'exit 3'"
+    [[ "$status" -eq 3 ]]
+    [[ ! -d "${lockfile}.lock" ]]
+}

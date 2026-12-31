@@ -42,3 +42,15 @@
     run shlib::cmd_timeout 5 true
     [[ "$status" -eq 0 ]]
 }
+
+@test "shlib::cmd_timeout succeeds under set -e" {
+    # The watchdog wait must not abort a strict-mode caller with 143
+    run bash -c "source '${PROJECT_DIR}/../shlib.bash'; shlib::cmd_timeout 5 true; echo reached"
+    [[ "$status" -eq 0 ]]
+    [[ "$output" == *"reached"* ]]
+}
+
+@test "shlib::cmd_timeout propagates failure under set -e" {
+    run bash -c "source '${PROJECT_DIR}/../shlib.bash'; shlib::cmd_timeout 5 bash -c 'exit 3'"
+    [[ "$status" -eq 3 ]]
+}

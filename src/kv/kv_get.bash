@@ -9,12 +9,10 @@
 #   config[host]="localhost"
 #   shlib::kv_get config "host"  # outputs: localhost
 shlib::kv_get() {
-    local arr_name="$1"
-    local key="$2"
-    local exists
-    eval "exists=\${$arr_name[\"\$key\"]+exists}"
-    if [[ -n "$exists" ]]; then
-        eval "echo \"\${$arr_name[\"\$key\"]}\""
+    local -n _shlib_ref="$1"
+    local _shlib_key="$2"
+    if [[ -n "${_shlib_ref[$_shlib_key]+exists}" ]]; then
+        printf '%s\n' "${_shlib_ref[$_shlib_key]}"
         return 0
     fi
     return 1

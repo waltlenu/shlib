@@ -19,3 +19,11 @@
     run shlib::kv_len kv
     [[ "${output}" == "3" ]]
 }
+
+@test "shlib::kv_len returns 0 for unset map under set -u" {
+    declare -A kv=()
+    unset kv
+    run shlib::kv_len kv
+    [[ "${status}" -eq 0 ]]
+    [[ "${output}" == "0" ]]
+}

@@ -8,5 +8,12 @@
 #   config[port]="8080"
 #   shlib::kv_len config  # outputs: 2
 shlib::kv_len() {
-    eval "echo \${#$1[@]}"
+    # declare -p prints no "=" for declared-but-unset variables; treat
+    # those (and never-declared names) as empty maps
+    if [[ $(declare -p "$1" 2>/dev/null) != *"="* ]]; then
+        echo 0
+        return 0
+    fi
+    local -n _shlib_ref="$1"
+    echo "${#_shlib_ref[@]}"
 }

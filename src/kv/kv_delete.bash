@@ -7,7 +7,7 @@
 #   config[host]="localhost"
 #   shlib::kv_delete config "host"
 shlib::kv_delete() {
-    local arr_name="$1"
-    local key="$2"
-    eval "unset '$arr_name[\"\$key\"]'"
+    local -n _shlib_ref="$1"
+    local _shlib_key="$2"
+    unset "_shlib_ref[$_shlib_key]"
 }

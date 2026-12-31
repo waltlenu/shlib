@@ -11,24 +11,18 @@
 #   shlib::kv_print config           # outputs: host=localhost port=8080
 #   shlib::kv_print config ":" ", "  # outputs: host:localhost, port:8080
 shlib::kv_print() {
-    local arr_name="$1"
-    local kv_sep="${2:-=}"
-    local pair_sep="${3:- }"
-    local -a keys
-    local key first=1 output_str=""
-
-    eval "keys=(\"\${!$arr_name[@]}\")"
-    [[ ${#keys[@]} -eq 0 ]] && return 0
-
-    for key in "${keys[@]}"; do
-        local value
-        eval "value=\"\${$arr_name[\"\$key\"]}\""
-        if [[ $first -eq 1 ]]; then
-            output_str="${key}${kv_sep}${value}"
-            first=0
+    local -n _shlib_ref="$1"
+    local _shlib_kv_sep="${2:-=}"
+    local _shlib_pair_sep="${3:- }"
+    local _shlib_key _shlib_first=1 _shlib_output=""
+    for _shlib_key in "${!_shlib_ref[@]}"; do
+        if [[ $_shlib_first -eq 1 ]]; then
+            _shlib_output="${_shlib_key}${_shlib_kv_sep}${_shlib_ref[$_shlib_key]}"
+            _shlib_first=0
         else
-            output_str="${output_str}${pair_sep}${key}${kv_sep}${value}"
+            _shlib_output="${_shlib_output}${_shlib_pair_sep}${_shlib_key}${_shlib_kv_sep}${_shlib_ref[$_shlib_key]}"
         fi
     done
-    echo "$output_str"
+    [[ $_shlib_first -eq 1 ]] && return 0
+    printf '%s\n' "$_shlib_output"
 }

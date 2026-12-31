@@ -8,14 +8,12 @@
 #   declare -A config
 #   shlib::kv_getdefault config "port" "8080"  # outputs: 8080
 shlib::kv_getdefault() {
-    local arr_name="$1"
-    local key="$2"
-    local default="$3"
-    local exists
-    eval "exists=\${$arr_name[\"\$key\"]+exists}"
-    if [[ -n "$exists" ]]; then
-        eval "echo \"\${$arr_name[\"\$key\"]}\""
+    local -n _shlib_ref="$1"
+    local _shlib_key="$2"
+    local _shlib_default="$3"
+    if [[ -n "${_shlib_ref[$_shlib_key]+exists}" ]]; then
+        printf '%s\n' "${_shlib_ref[$_shlib_key]}"
     else
-        echo "$default"
+        printf '%s\n' "$_shlib_default"
     fi
 }

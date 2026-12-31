@@ -28,9 +28,13 @@ shlib::ui_spinner() {
         sleep 0.1
     done
 
-    # Wait for command and get exit code
-    wait "$cmd_pid"
-    exit_code=$?
+    # Wait for command and get exit code; condition context keeps the
+    # library's set -e from aborting before the cursor is restored
+    if wait "$cmd_pid"; then
+        exit_code=0
+    else
+        exit_code=$?
+    fi
 
     # Clear spinner line and show cursor
     printf '\r\033[K\033[?25h'

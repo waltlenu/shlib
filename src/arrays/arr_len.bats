@@ -21,3 +21,11 @@
     run shlib::arr_len arr
     [[ "${output}" == "5" ]]
 }
+
+@test "shlib::arr_len returns 0 for unset array under set -u" {
+    local -a arr=()
+    unset arr
+    run shlib::arr_len arr
+    [[ "$status" -eq 0 ]]
+    [[ "$output" == "0" ]]
+}

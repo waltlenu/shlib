@@ -31,9 +31,10 @@
     [[ "$output" == "1000" ]]
 }
 
-@test "shlib::time_diff unknown unit defaults to seconds" {
+@test "shlib::time_diff unknown unit fails" {
     run shlib::time_diff 2000 1000 unknown
-    [[ "$output" == "1000" ]]
+    [[ "$status" -eq 1 ]]
+    [[ "$output" == *"unknown unit"* ]]
 }
 
 @test "shlib::time_diff with zero difference" {

@@ -5,5 +5,6 @@
 # @example
 #   shlib::str_tolower "HELLO"
 shlib::str_tolower() {
-    echo "$1" | tr '[:upper:]' '[:lower:]'
+    local _shlib_str="$1"
+    printf '%s\n' "${_shlib_str,,}"
 }

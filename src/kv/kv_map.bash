@@ -9,17 +9,12 @@
 #   shlib::kv_map data 'tr a-z A-Z'
 #   # data is now: name=HELLO greeting=WORLD
 shlib::kv_map() {
-    local arr_name="$1"
-    local cmd="$2"
-    local -a keys
-    local key
-
-    eval "keys=(\"\${!$arr_name[@]}\")"
-    for key in "${keys[@]}"; do
-        local value new_value
-        eval "value=\"\${$arr_name[\"\$key\"]}\""
-        # shellcheck disable=SC2034
-        new_value=$(echo "$value" | eval "$cmd")
-        eval "$arr_name[\"\$key\"]=\"\$new_value\""
+    local -n _shlib_ref="$1"
+    local _shlib_cmd="$2"
+    local _shlib_key _shlib_value _shlib_new_value
+    for _shlib_key in "${!_shlib_ref[@]}"; do
+        _shlib_value=${_shlib_ref[$_shlib_key]}
+        _shlib_new_value=$(printf '%s\n' "$_shlib_value" | eval "$_shlib_cmd")
+        _shlib_ref["$_shlib_key"]="$_shlib_new_value"
     done
 }

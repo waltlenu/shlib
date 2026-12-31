@@ -68,3 +68,10 @@
     run shlib::arr_printn arr
     [[ "${output}" == "" ]]
 }
+
+@test "shlib::arr_print prints literal -n element" {
+    local -a arr=("-n")
+    run shlib::arr_print arr
+    [[ "$status" -eq 0 ]]
+    [[ "$output" == "-n" ]]
+}

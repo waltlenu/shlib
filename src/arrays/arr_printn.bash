@@ -10,6 +10,6 @@
 #   # b
 #   # c
 shlib::arr_printn() {
-    local arr_name="$1"
-    eval "printf '%s\n' \"\${$arr_name[@]}\""
+    local -n _shlib_ref="$1"
+    printf '%s\n' "${_shlib_ref[@]}"
 }

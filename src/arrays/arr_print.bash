@@ -8,22 +8,18 @@
 #   shlib::arr_print my_array      # outputs "a b c"
 #   shlib::arr_print my_array ","  # outputs "a,b,c"
 shlib::arr_print() {
-    local arr_name="$1"
-    # shellcheck disable=SC2034
-    local sep="${2:- }"
-    local len
-    eval "len=\${#$arr_name[@]}"
-    [[ $len -eq 0 ]] && return 0
-    # shellcheck disable=SC2034,SC2178
-    local result="" first=1 elem
-    eval "for elem in \"\${$arr_name[@]}\"; do
-        if [[ \$first -eq 1 ]]; then
-            result=\"\$elem\"
-            first=0
+    local -n _shlib_ref="$1"
+    local _shlib_sep="${2:- }"
+    local _shlib_len=${#_shlib_ref[@]}
+    [[ $_shlib_len -eq 0 ]] && return 0
+    local _shlib_result="" _shlib_first=1 _shlib_elem
+    for _shlib_elem in "${_shlib_ref[@]}"; do
+        if [[ $_shlib_first -eq 1 ]]; then
+            _shlib_result="$_shlib_elem"
+            _shlib_first=0
         else
-            result=\"\$result\$sep\$elem\"
+            _shlib_result="${_shlib_result}${_shlib_sep}${_shlib_elem}"
         fi
-    done"
-    # shellcheck disable=SC2128
-    echo "$result"
+    done
+    printf '%s\n' "$_shlib_result"
 }
