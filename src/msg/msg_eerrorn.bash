@@ -8,5 +8,5 @@
 shlib::msg_eerrorn() {
     local ts
     ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
-    echo -n "[$ts] ❌️  $*" >&2
+    printf '[%s] ❌️  %s' "$ts" "$*" >&2
 }

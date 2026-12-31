@@ -8,5 +8,5 @@
 shlib::msg_einfon() {
     local ts
     ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
-    echo -n "[$ts] ℹ️  $*"
+    printf '[%s] ℹ️  %s' "$ts" "$*"
 }

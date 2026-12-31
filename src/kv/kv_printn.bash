@@ -12,6 +12,7 @@
 #   # host=localhost
 #   # port=8080
 shlib::kv_printn() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     local _shlib_kv_sep="${2:-=}"
     local _shlib_key

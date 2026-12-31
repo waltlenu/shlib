@@ -6,6 +6,7 @@
 #   shlib::arr_uniq my_array
 #   # my_array is now (a b c d)
 shlib::arr_uniq() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     local -a _shlib_out=()
     local _shlib_len=${#_shlib_ref[@]}

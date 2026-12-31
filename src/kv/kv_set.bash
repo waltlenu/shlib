@@ -7,6 +7,7 @@
 #   declare -A config
 #   shlib::kv_set config "host" "localhost"
 shlib::kv_set() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     local _shlib_key="$2"
     local _shlib_value="$3"

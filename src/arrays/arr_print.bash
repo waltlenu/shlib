@@ -8,6 +8,7 @@
 #   shlib::arr_print my_array      # outputs "a b c"
 #   shlib::arr_print my_array ","  # outputs "a,b,c"
 shlib::arr_print() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     local _shlib_sep="${2:- }"
     local _shlib_len=${#_shlib_ref[@]}

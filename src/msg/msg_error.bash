@@ -8,5 +8,5 @@
 shlib::msg_error() {
     local ts
     ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
-    echo "[$ts] error: $*" >&2
+    printf '[%s] error: %s\n' "$ts" "$*" >&2
 }

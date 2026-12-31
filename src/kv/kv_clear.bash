@@ -7,6 +7,7 @@
 #   config[port]="8080"
 #   shlib::kv_clear config
 shlib::kv_clear() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     _shlib_ref=()
 }

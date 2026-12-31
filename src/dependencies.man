@@ -23,8 +23,7 @@ functions and in
 .TP
 .B sort
 Sorting in
-.BR arr_sort ,
-.BR list_functions ,
+.BR list_functions
 and
 .BR list_variables .
 .TP

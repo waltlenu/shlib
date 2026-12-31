@@ -48,3 +48,12 @@
     [[ " ${arr[*]} " == *"a*b"* ]]
     rm -rf "$tmpdir"
 }
+
+@test "shlib::arr_sort preserves elements containing newlines" {
+    local -a arr=("b" $'a\nb' "a")
+    shlib::arr_sort arr
+    [[ ${#arr[@]} -eq 3 ]]
+    [[ "${arr[0]}" == "a" ]]
+    [[ "${arr[1]}" == $'a\nb' ]]
+    [[ "${arr[2]}" == "b" ]]
+}

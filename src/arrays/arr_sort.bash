@@ -6,16 +6,24 @@
 #   shlib::arr_sort my_array
 #   # my_array is now (apple banana cherry)
 shlib::arr_sort() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
-    local _shlib_len=${#_shlib_ref[@]}
-    [[ $_shlib_len -eq 0 ]] && return 0
-    # Prefix each element so empty elements survive line-based sorting;
-    # mapfile avoids word splitting and glob expansion of the results
-    local -a _shlib_sorted=()
-    mapfile -t _shlib_sorted < <(printf 'x%s\n' "${_shlib_ref[@]}" | sort)
-    local _shlib_i
-    for ((_shlib_i = 0; _shlib_i < _shlib_len; _shlib_i++)); do
-        _shlib_sorted[_shlib_i]="${_shlib_sorted[_shlib_i]#x}"
+    # Pure-bash insertion sort: handles empty elements, glob characters
+    # and embedded newlines, and needs no external commands
+    local -a _shlib_out=() _shlib_next=()
+    local _shlib_elem _shlib_i _shlib_inserted
+    for _shlib_elem in "${_shlib_ref[@]}"; do
+        _shlib_next=()
+        _shlib_inserted=0
+        for _shlib_i in "${!_shlib_out[@]}"; do
+            if [[ $_shlib_inserted -eq 0 && $_shlib_elem < "${_shlib_out[_shlib_i]}" ]]; then
+                _shlib_next+=("$_shlib_elem")
+                _shlib_inserted=1
+            fi
+            _shlib_next+=("${_shlib_out[_shlib_i]}")
+        done
+        [[ $_shlib_inserted -eq 0 ]] && _shlib_next+=("$_shlib_elem")
+        _shlib_out=("${_shlib_next[@]}")
     done
-    _shlib_ref=("${_shlib_sorted[@]}")
+    _shlib_ref=("${_shlib_out[@]}")
 }

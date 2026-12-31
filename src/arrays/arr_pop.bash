@@ -6,6 +6,7 @@
 #   shlib::arr_pop my_array
 #   # my_array is now (a b c)
 shlib::arr_pop() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     local _shlib_len=${#_shlib_ref[@]}
     [[ $_shlib_len -eq 0 ]] && return 0

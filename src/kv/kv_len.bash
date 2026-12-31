@@ -14,6 +14,7 @@ shlib::kv_len() {
         echo 0
         return 0
     fi
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     echo "${#_shlib_ref[@]}"
 }

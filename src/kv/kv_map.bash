@@ -9,6 +9,7 @@
 #   shlib::kv_map data 'tr a-z A-Z'
 #   # data is now: name=HELLO greeting=WORLD
 shlib::kv_map() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     local _shlib_cmd="$2"
     local _shlib_key _shlib_value _shlib_new_value

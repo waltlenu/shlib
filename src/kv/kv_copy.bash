@@ -8,7 +8,9 @@
 #   declare -A copy
 #   shlib::kv_copy copy original
 shlib::kv_copy() {
+    # shellcheck disable=SC2178
     local -n _shlib_dest="$1"
+    # shellcheck disable=SC2178
     local -n _shlib_src="$2"
     local _shlib_key
 

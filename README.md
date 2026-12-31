@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/waltlenu/shlib/actions/workflows/ci.yml/badge.svg)](https://github.com/waltlenu/shlib/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/waltlenu/shlib.svg)](LICENSE)
-[![Bash](https://img.shields.io/badge/bash-3%20%7C%204-4EAA25?logo=gnubash)](https://www.gnu.org/software/bash/)
+[![Bash](https://img.shields.io/badge/bash-4.4%2B-4EAA25?logo=gnubash)](https://www.gnu.org/software/bash/)
 
 A library of reusable [Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) shell functions.
 
@@ -10,7 +10,7 @@ A library of reusable [Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) sh
 - Pure Bash:
   - Idiomatic
   - No external binaries[^1]
-  - Bash `>= 3.x`, or `4`[^2][^3]
+  - Bash `>= 4.4`
 - Won't pollute the environment
   - Every function is "name-spaced" by prefixing it with `shlib::`
   - Every global variable is "name-spaced" by prefixing it with `SHLIB_`
@@ -20,8 +20,6 @@ A library of reusable [Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) sh
 - Yes, I let AI assistants help me but I watch their work with suspicion 👹
 
 [^1]: Whenever possible
-[^2]: There is a section called KV (Key Value) that implements associative arrays functions. It requires BASH v4.x+.
-[^3]: Because that's what MacOS ships with (the last version released under GPL2)
 
 ## Functions
 
@@ -31,7 +29,7 @@ A library of reusable [Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) sh
 |---|---|---|
 | `shlib::arr_` | 11 | Array operations |
 | `shlib::cmd_` | 4 | Command helpers (exists, retry, timeout, locking) |
-| `shlib::kv_` | 16 | Key-value maps (requires Bash 4+[^2]) |
+| `shlib::kv_` | 16 | Key-value maps |
 | `shlib::msg_` | 24 | Message and status output |
 | `shlib::str_` | 14 | String utilities |
 | `shlib::time_` | 10 | Time and durations |
@@ -63,11 +61,24 @@ source shlib.bash
 shlib::msg_einfon "Hello 🌍"
 ```
 
+**macOS:** the system Bash is 3.2, which is too old. Install a current
+Bash via Homebrew (`brew install bash`) and use that shell to source
+shlib.
+
 But if you prefer the very [latest](https://raw.githubusercontent.com/waltlenu/shlib/dist/shlib.bash), or just copy a function, go ahead.
+
+### Copying functions
+
+Most functions are self-contained. The exceptions: the `shlib::ui_ansi_*`
+table functions read the `SHLIB_ANSI_*` global arrays defined at the top
+of `shlib.bash`, `shlib::msg_status*` call their `n`-sibling, and
+`shlib::time_elapsed` calls `shlib::time_duration`. Copy those together
+with their dependencies.
 
 ### Examples
 
-Try running the `shlib.example.bash` script — generated locally by `mise run build` (`mise run example`). The `shlib::ui_ansi_` functions print pretty colors 😀
+Each function's `@example` doc comments are rendered in the man page and
+HTML docs. The `shlib::ui_ansi_` functions print pretty colors 😀
 
 ### Documentation
 

@@ -9,6 +9,7 @@
 #   config[host]="localhost"
 #   shlib::kv_get config "host"  # outputs: localhost
 shlib::kv_get() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     local _shlib_key="$2"
     if [[ -n "${_shlib_ref[$_shlib_key]+exists}" ]]; then

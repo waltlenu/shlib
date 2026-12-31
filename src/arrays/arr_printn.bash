@@ -10,6 +10,7 @@
 #   # b
 #   # c
 shlib::arr_printn() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     printf '%s\n' "${_shlib_ref[@]}"
 }

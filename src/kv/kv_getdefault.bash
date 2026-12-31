@@ -8,6 +8,7 @@
 #   declare -A config
 #   shlib::kv_getdefault config "port" "8080"  # outputs: 8080
 shlib::kv_getdefault() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     local _shlib_key="$2"
     local _shlib_default="$3"

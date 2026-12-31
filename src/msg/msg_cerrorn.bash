@@ -8,5 +8,5 @@
 shlib::msg_cerrorn() {
     local ts
     ts=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/')
-    printf '[%s] \033[%sm%s\033[%sm %s' "$ts" "${SHLIB_ANSI_FGCODES[1]}" "error:" "${SHLIB_ANSI_STYLECODES[0]}" "$*" >&2
+    printf '[%s] \033[31merror:\033[0m %s' "$ts" "$*" >&2
 }

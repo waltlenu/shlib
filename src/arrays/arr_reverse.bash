@@ -6,6 +6,7 @@
 #   shlib::arr_reverse my_array
 #   # my_array is now (d c b a)
 shlib::arr_reverse() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     local -a _shlib_tmp=()
     local _shlib_i _shlib_len=${#_shlib_ref[@]}

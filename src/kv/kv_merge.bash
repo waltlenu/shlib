@@ -12,6 +12,7 @@
 #   shlib::kv_merge result defaults overrides
 #   # result is now: host=localhost port=8080
 shlib::kv_merge() {
+    # shellcheck disable=SC2178
     local -n _shlib_dest="$1"
     shift
 

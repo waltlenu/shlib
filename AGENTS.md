@@ -90,7 +90,7 @@ you add or remove an external command:
 
 - `date` — `msg_*` timestamps, `time_now`/`time_nowiso`/`time_today`/`time_elapsed`/`time_fromunix`, `cmd_locked`
 - `sed` — `msg_*` and `time_nowiso` timezone formatting
-- `sort` — `arr_sort`, `list_functions`, `list_variables`
+- `sort` — `list_functions`, `list_variables`
 - `sleep` — `cmd_retry`, `cmd_timeout`, `cmd_locked`, `ui_spinner`
 - `mkdir`, `rm`, `cat` — `cmd_locked` lock directory
 - `dirname` — `SHLIB_DIR` in `header.bash`

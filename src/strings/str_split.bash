@@ -7,6 +7,7 @@
 #   shlib::str_split result "a,b,c" ","
 #   # result is now (a b c)
 shlib::str_split() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     local _shlib_str="$2"
     local _shlib_sep="${3- }"

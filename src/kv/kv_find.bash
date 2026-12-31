@@ -11,7 +11,9 @@
 #   shlib::kv_find admins roles "admin"
 #   # admins is now: alice carol
 shlib::kv_find() {
+    # shellcheck disable=SC2178
     local -n _shlib_dest="$1"
+    # shellcheck disable=SC2178
     local -n _shlib_src="$2"
     local _shlib_search_value="$3"
     local _shlib_key

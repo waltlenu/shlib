@@ -5,5 +5,5 @@
 # @example
 #   shlib::ui_header "Section Title"
 shlib::ui_header() {
-    printf '\033[%sm%s\033[%sm\n' "${SHLIB_ANSI_STYLECODES[1]}" "$*" "${SHLIB_ANSI_STYLECODES[0]}"
+    printf '\033[1m%s\033[0m\n' "$*"
 }

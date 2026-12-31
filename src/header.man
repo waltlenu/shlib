@@ -33,8 +33,7 @@ It includes double\-source protection via the
 variable to prevent loading multiple times.
 .SH REQUIREMENTS
 .B shlib
-requires Bash version 3 or higher.
-The key\-value (KV) section requires Bash version 4 or higher
-for associative array support.
+requires Bash version 4.4 or higher
+(namerefs need 4.3+, \fBmapfile\fR 4.0+).
 The library will fail to load with an error message
 if sourced in an older version of Bash.

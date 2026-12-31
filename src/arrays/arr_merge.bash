@@ -9,6 +9,7 @@
 #   shlib::arr_merge result arr1 arr2 arr3
 #   # result is now (a b c d e f)
 shlib::arr_merge() {
+    # shellcheck disable=SC2178
     local -n _shlib_dest="$1"
     shift
 

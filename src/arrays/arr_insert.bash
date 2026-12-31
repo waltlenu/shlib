@@ -8,6 +8,7 @@
 #   shlib::arr_insert my_array 2 "X"
 #   # my_array is now (a b X c d)
 shlib::arr_insert() {
+    # shellcheck disable=SC2178
     local -n _shlib_ref="$1"
     local _shlib_index="$2"
     local _shlib_element="$3"

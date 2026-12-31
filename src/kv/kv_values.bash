@@ -9,7 +9,9 @@
 #   shlib::kv_values values config
 #   # values is now an array of: localhost 8080 (order may vary)
 shlib::kv_values() {
+    # shellcheck disable=SC2178
     local -n _shlib_dest="$1"
+    # shellcheck disable=SC2178
     local -n _shlib_src="$2"
     _shlib_dest=("${_shlib_src[@]}")
 }
