@@ -7,8 +7,11 @@
 setup() {
     # Get the directory containing the test file (not the temp dir bats runs from)
     PROJECT_DIR="$(cd "$(dirname "${BATS_TEST_FILENAME}")" && pwd)"
-    # Source the library
-    # shellcheck source=shlib.bash
+    # Source the library. The path must stay dynamic: bats runs tests from
+    # a temp dir and BATS_TEST_FILENAME locates the real file at runtime.
+    # SC1091 is suppressed because shellcheck cannot follow a variable
+    # path (and -x source-following segfaults shellcheck 0.12.0 here).
+    # shellcheck disable=SC1091
     source "${PROJECT_DIR}/../shlib.bash"
 }
 {{ range glob (printf "src/%s/*.bats" .module) }}

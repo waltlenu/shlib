@@ -6,7 +6,9 @@
 
 A library of reusable [Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) shell functions.
 
-- Just [one file](https://github.com/waltlenu/shlib/blob/dist/shlib.bash), but a long one 😜 -> easy to download and source
+- Just [one file](https://github.com/waltlenu/shlib/blob/dist/shlib.bash), but a long one 😜
+  - easy to download and source
+  - but assembled from [fragments](src), so it's manageable
 - Pure Bash:
   - Idiomatic
   - No external binaries[^1]
@@ -79,9 +81,13 @@ Copy those together with their dependencies.
 Each function's `@example` doc comments are rendered in the man page and
 HTML docs. The `shlib::ui_ansi_` functions print pretty colors 😀
 
+![shlib demo](examples/demo.gif)
+
+The demo script lives in [`examples/`](examples/) — run it with `mise run examples`, or re-record the video with `mise run vhs`.
+
 ### Documentation
 
-Read the [man page](https://github.com/waltlenu/shlib/blob/dist/shlib.7) online, or locally:
+Read the [HTML docs](https://waltlenu.github.io/shlib) or the [man page](https://github.com/waltlenu/shlib/blob/dist/shlib.7) locally:
 
 ```bash
 man ./shlib.7

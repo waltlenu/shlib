@@ -1,8 +1,9 @@
 [tools]
-go = "1.25"
+go = "1.27"
 shellcheck = "latest"
 shfmt = "latest"
 bats = "latest"
+"go:charm.land/vhs/v2" = "latest"
 
 [settings]
 legacy_version_file = false
@@ -33,17 +34,37 @@ done
 [tasks.lint]
 description = "Run shellcheck static analysis"
 depends = ["build"]
-run = "shellcheck -s bash shlib.bash tests/*.bats"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Lint per file: one monolithic invocation segfaults shellcheck 0.12.0,
+# which also crashes intermittently on any single file (exit 139).
+# Retry crashed files; real lint failures still fail the task.
+lint_file() {
+    local file="$1" rc=0 attempt
+    for attempt in 1 2 3; do
+        rc=0
+        shellcheck -s bash "$file" || rc=$?
+        [[ $rc -ne 139 ]] && return "$rc"
+    done
+    return "$rc"
+}
+lint_file shlib.bash
+for test_file in tests/*.bats examples/*.bash; do
+    lint_file "$test_file"
+done
+"""
 
 [tasks.format]
 description = "Check code formatting with shfmt"
 depends = ["build"]
-run = "shfmt -i 4 -ci -bn -d shlib.bash tests/*.bats"
+run = "shfmt -i 4 -ci -bn -d shlib.bash tests/*.bats examples/*.bash"
 
 [tasks.fmt]
 description = "Auto-fix code formatting with shfmt"
 depends = ["build"]
-run = "shfmt -i 4 -ci -bn -w shlib.bash tests/*.bats"
+run = "shfmt -i 4 -ci -bn -w shlib.bash tests/*.bats examples/*.bash"
 
 [tasks.test]
 description = "Run Bats unit tests (per-module files in parallel)"
@@ -71,6 +92,24 @@ ls tests/*.bats | xargs -P "$jobs" -I{} bash -c '
 description = "Render the HTML documentation site (index.html)"
 depends = ["build"]
 run = "./hack/render -t tmpl/docs.html.gotmpl -o index.html"
+
+[tasks.examples]
+description = "Run the demo scripts in examples/ locally (not part of CI)"
+depends = ["build"]
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+for f in examples/*.bash; do
+  printf '== %s\\n' "$f"
+  bash "$f"
+done
+"""
+
+[tasks.vhs]
+description = "Record the demo video with VHS (local only; output: tmp/demo.mp4)"
+depends = ["build"]
+run = "vhs examples/demo.tape"
 
 [tasks.all]
 description = "Run all checks (build + lint + format + test + docs)"
