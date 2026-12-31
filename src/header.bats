@@ -5,7 +5,7 @@
 #                                                                      #
 #  shlib - BATS tests                                                  #
 #                                                                      #
-#  Usage: bats shlib.bats                                              #
+#  Usage: mise test                                                    #
 #  License: MIT                                                        #
 #                                                                      #
 ########################################################################
@@ -14,7 +14,8 @@ setup() {
     # Get the directory containing the test file (not the temp dir bats runs from)
     PROJECT_DIR="$(cd "$(dirname "${BATS_TEST_FILENAME}")" && pwd)"
     # Source the library
-    source "${PROJECT_DIR}/shlib.bash"
+    # shellcheck source=shlib.bash
+    source "${PROJECT_DIR}/../shlib.bash"
 }
 
 #######################################

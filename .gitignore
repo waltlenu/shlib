@@ -5,6 +5,11 @@ tmp/
 
 # Build artifacts
 hack/render
+tests/
+shlib.bash
+shlib.example.bash
+shlib.7
+index.html
 *.test
 *.out
 go.work

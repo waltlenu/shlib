@@ -16,30 +16,56 @@ set -euo pipefail
 go build -o hack/render hack/render.go
 go test ./hack/
 
-for f in shlib.bash shlib.bats shlib.example.bash shlib.7; do
+for f in shlib.bash shlib.example.bash shlib.7; do
   ./hack/render -t "tmpl/$f.gotmpl" -o "$f"
+done
+
+# Per-module Bats tests, run in parallel by mise test. tests/header.bats
+# carries the global tests; each module gets its own assembled file.
+mkdir -p tests
+./hack/render -t src/header.bats -o tests/header.bats
+for dir in src/*/; do
+  module="$(basename "$dir")"
+  ./hack/render -t tmpl/module.bats.gotmpl -o "tests/$module.bats" module="$module"
 done
 """
 
 [tasks.lint]
 description = "Run shellcheck static analysis"
 depends = ["build"]
-run = "shellcheck -s bash shlib.bash shlib.bats shlib.example.bash"
+run = "shellcheck -s bash shlib.bash shlib.example.bash tests/*.bats"
 
 [tasks.format]
 description = "Check code formatting with shfmt"
 depends = ["build"]
-run = "shfmt -i 4 -ci -bn -d shlib.bash shlib.bats shlib.example.bash"
+run = "shfmt -i 4 -ci -bn -d shlib.bash shlib.example.bash tests/*.bats"
 
 [tasks.fmt]
 description = "Auto-fix code formatting with shfmt"
 depends = ["build"]
-run = "shfmt -i 4 -ci -bn -w shlib.bash shlib.bats shlib.example.bash"
+run = "shfmt -i 4 -ci -bn -w shlib.bash shlib.example.bash tests/*.bats"
 
 [tasks.test]
-description = "Run Bats unit tests"
+description = "Run Bats unit tests (per-module files in parallel)"
 depends = ["build"]
-run = "bats shlib.bats"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Run each tests/*.bats file in its own process, in parallel. Prints one
+# summary line per file on success; full bats output only on failure.
+jobs="$(getconf _NPROCESSORS_ONLN)"
+ls tests/*.bats | xargs -P "$jobs" -I{} bash -c '
+    f="$1"
+    if out=$(bats "$f" 2>&1); then
+        n=$(grep -c "^ok " <<<"$out" || true)
+        printf "ok %s (%s tests)\\n" "$f" "$n"
+    else
+        printf "FAIL %s\\n%s\\n" "$f" "$out"
+        exit 1
+    fi
+' _ {}
+"""
 
 [tasks.docs]
 description = "Render the HTML documentation site (index.html)"
@@ -68,4 +94,4 @@ run = "bash -c 'source shlib.bash && shlib::version'"
 
 [tasks.clean]
 description = "Remove generated files"
-run = "rm -f shlib.bash shlib.bats shlib.example.bash shlib.7 hack/render"
+run = "rm -f shlib.bash shlib.example.bash shlib.7 index.html hack/render && rm -rf tests"

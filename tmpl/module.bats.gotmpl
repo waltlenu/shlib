@@ -1,0 +1,19 @@
+#!/usr/bin/env bats
+# shellcheck disable=SC2030,SC2031,SC2034
+#
+# Generated per-module Bats tests for src/{{ .module }}/ — do not edit.
+# Run all tests in parallel with: mise test
+
+setup() {
+    # Get the directory containing the test file (not the temp dir bats runs from)
+    PROJECT_DIR="$(cd "$(dirname "${BATS_TEST_FILENAME}")" && pwd)"
+    # Source the library
+    # shellcheck source=shlib.bash
+    source "${PROJECT_DIR}/../shlib.bash"
+}
+{{ range glob (printf "src/%s/*.bats" .module) }}
+#######################################
+# {{ . }}
+#######################################
+{{ include . -}}
+{{ end -}}

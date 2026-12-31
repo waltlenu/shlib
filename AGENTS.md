@@ -20,7 +20,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for architecture and contributor document
 
 ## Golden rules
 
-- **Never edit generated output files** (`shlib.bash`, `shlib.bats`, `shlib.example.bash`, `shlib.7`).
+- **Never edit generated output files** (`shlib.bash`, `shlib.example.bash`, `shlib.7`, `index.html`, `tests/`).
   Edit fragments in `src/`, then run `mise run build`.
 - **Always verify with `mise run all`** (build + lint + format + test) when done.
 - All functions use the `shlib::` namespace prefix; global variables use `SHLIB_`.

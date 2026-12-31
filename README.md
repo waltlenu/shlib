@@ -4,7 +4,7 @@
 
 A library of reusable [Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) shell functions.
 
-- Just [one file](shlib.bash), but a long one 😜 -> easy to download and source
+- Just [one file](https://github.com/waltlenu/shlib/blob/dist/shlib.bash), but a long one 😜 -> easy to download and source
 - Pure Bash:
   - Idiomatic
   - No external binaries[^1]
@@ -25,20 +25,17 @@ A library of reusable [Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) sh
 
 _**Don't** just "curl pipe bash it"_
 
-⚠️ First, **please read** the [code](shlib.bash), at least the top of the file.
+⚠️ First, **please read** the [code](https://github.com/waltlenu/shlib/blob/dist/shlib.bash), at least the top of the file.
 
 That's where all the global instructions/variables are located. The rest of the file is made up Bash function definitions. Everything _should_ be inoffensive because I don't want errors in my own scripts, but **don't** take my word for it.
 
-I recommend downloading the latest [released](https://github.com/waltlenu/shlib/releases) version of this library and source in your Bash script:
+I recommend downloading the latest version of this library and sourcing it in your Bash script:
 
 ```bash
 #!/usr/bin/env bash
 
-REMOTE='waltlenu/shlib'
-LATEST_TAG=$(curl -sL "https://api.github.com/repos/$REMOTE/releases/latest" \
-  | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
 curl -fsSL --remote-name \
-  "https://raw.githubusercontent.com/$REMOTE/refs/tags/$LATEST_TAG/shlib.bash"
+  "https://raw.githubusercontent.com/waltlenu/shlib/dist/shlib.bash"
 
 # Load library
 source shlib.bash
@@ -47,15 +44,15 @@ source shlib.bash
 shlib::einfon "Hello 🌍"
 ```
 
-But if you prefer the very [latest](https://raw.githubusercontent.com/waltlenu/shlib/refs/heads/main/shlib.bash), or just copy a function, go ahead.
+But if you prefer the very [latest](https://raw.githubusercontent.com/waltlenu/shlib/dist/shlib.bash), or just copy a function, go ahead.
 
 ### Examples
 
-Try running the [shlib.example.bash](shlib.example.bash) script. The `shlib::ansi_` functions print pretty colors 😀
+Try running the `shlib.example.bash` script — generated locally by `mise run build` (`mise run example`). The `shlib::ansi_` functions print pretty colors 😀
 
 ### Documentation
 
-Read the man page(s):
+Read the [man page](https://github.com/waltlenu/shlib/blob/dist/shlib.7) online, or locally:
 
 ```bash
 man ./shlib.7
