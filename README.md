@@ -25,17 +25,18 @@ A library of reusable [Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) sh
 
 ## Functions
 
-93 functions, organized by prefix:
+116 functions, organized by prefix:
 
 | Prefix | Count | Description |
 |---|---|---|
-| `shlib::arr_` | 11 | Array operations |
+| `shlib::arr_` | 12 | Array operations |
 | `shlib::cmd_` | 4 | Command helpers (exists, retry, timeout, locking) |
 | `shlib::kv_` | 16 | Key-value maps |
-| `shlib::msg_` | 24 | Message and status output |
-| `shlib::str_` | 14 | String utilities |
+| `shlib::msg_` | 25 | Message and status output |
+| `shlib::path_` | 10 | Path manipulation and predicates |
+| `shlib::str_` | 19 | String utilities |
 | `shlib::time_` | 10 | Time and durations |
-| `shlib::ui_` | 11 | Terminal UI: ANSI colors, headers, spinner |
+| `shlib::ui_` | 17 | Terminal UI: ANSI colors, headers, spinner, prompts |
 | `shlib::version`, `shlib::list_*` | 3 | Version and introspection |
 
 Full reference in the [man page](https://github.com/waltlenu/shlib/blob/dist/shlib.7).
@@ -99,12 +100,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for architecture, development setup, and 
 
 ### TODO
 
-Plenty of features still missing:
-
-- [ ] ui: add a confirmation prompt
-- [ ] sys: add functions like is_root
-- [ ] make tmp file, dir
-- [ ] random string functions
+Planned features live in [TODO.md](TODO.md).
 
 ## License
 
