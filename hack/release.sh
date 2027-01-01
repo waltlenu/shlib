@@ -123,14 +123,19 @@ fi
 
 # Make sure the tag is on the remote and points at the tagged commit,
 # then create the release with --verify-tag so gh cannot auto-create the
-# tag on the default branch instead.
-remote_tag="$(git ls-remote --tags origin "refs/tags/$tag" | awk '{print $1}')"
+# tag on the default branch instead. Compare peeled commits: ls-remote
+# reports the tag object SHA for annotated (e.g. signed) tags, so query
+# the ^{} peeled ref and fall back to the plain ref for lightweight tags.
+remote_tag="$(git ls-remote --tags origin "refs/tags/$tag^{}" | awk '{print $1}')"
+if [[ -z "$remote_tag" ]]; then
+    remote_tag="$(git ls-remote --tags origin "refs/tags/$tag" | awk '{print $1}')"
+fi
 if [[ -z "$remote_tag" ]]; then
     echo "==> Pushing tag $tag to origin"
     # --no-follow-tags: push.followTags=true in user config would otherwise
     # drag every reachable annotated tag along with the push.
     git push --no-follow-tags origin "$tag"
-elif [[ "$remote_tag" != "$(git rev-parse "$tag")" && "$remote_tag" != "$(git rev-parse "$tag^{}")" ]]; then
+elif [[ "$remote_tag" != "$(git rev-parse "$tag^{}")" ]]; then
     echo "error: tag $tag exists on origin at $remote_tag, different from the local tag" >&2
     exit 1
 fi
